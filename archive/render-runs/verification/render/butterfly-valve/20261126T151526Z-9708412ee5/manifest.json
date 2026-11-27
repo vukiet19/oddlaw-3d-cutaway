@@ -1,0 +1,96 @@
+{
+  "engine": "OddLaw 3D Cutaway Playbook",
+  "version": "1.0.0",
+  "episode": {
+    "id": "butterfly-valve",
+    "title": "The quarter-turn valve",
+    "audience": "English-speaking viewers in the US and UK",
+    "language": "en-US",
+    "brief": "Show why a butterfly valve can open without taking its disc out of the pipe."
+  },
+  "run": "20261126T151526Z-9708412ee5",
+  "duration_seconds": 9.0,
+  "elapsed_seconds": 98.317,
+  "inputs": {
+    "yaml": {
+      "path": "episode.yaml",
+      "sha256": "40249a9e640d7124e5c22089eb4c6dc0c506fb9bc75d5d0d590dac6b9967b479"
+    },
+    "asset.housing": {
+      "path": "assets\\sectioned_housing.glb",
+      "sha256": "30046ed5298f2180ab2265f49ca4203431fe12ad767e2784970075bbfd90a8db"
+    },
+    "reference.valve-principle": {
+      "path": "references\\mechanism.md",
+      "sha256": "3a9abfd43a188037ad3bf00e512e63a3e43bbb73675bf34750a4adcf14010b5d"
+    },
+    "audio.file": {
+      "path": "assets\\narration.wav",
+      "sha256": "45af2a0f6ca27f07ac04049cdfa917629a50bd5e7168f0bc0ccecc3992713440"
+    }
+  },
+  "timeline": [
+    {
+      "shot": "closed",
+      "backend": "three",
+      "first_frame": 0,
+      "frames": 72,
+      "render_and_composite_seconds": 18.525,
+      "reference_ids": [
+        "valve-principle"
+      ]
+    },
+    {
+      "shot": "quarter-turn",
+      "backend": "blender",
+      "first_frame": 72,
+      "frames": 72,
+      "render_and_composite_seconds": 60.242,
+      "reference_ids": [
+        "valve-principle"
+      ]
+    },
+    {
+      "shot": "open",
+      "backend": "three",
+      "first_frame": 144,
+      "frames": 72,
+      "render_and_composite_seconds": 18.097,
+      "reference_ids": [
+        "valve-principle"
+      ]
+    }
+  ],
+  "audio": {
+    "mode": "file",
+    "file": "assets/narration.wav"
+  },
+  "thumbnail": {
+    "shot": "quarter-turn",
+    "frame": 38,
+    "title": "Why a quarter turn works"
+  },
+  "technical_qa": {
+    "decoded_frames": 216,
+    "fps": 24,
+    "size": [
+      1080,
+      1920
+    ],
+    "audio_seconds": 9.0,
+    "video_seconds": 9.0,
+    "video_codec": "h264",
+    "pixel_format": "yuv420p",
+    "audio_codec": "aac"
+  },
+  "outputs": {
+    "final.mp4": {
+      "sha256": "f41b7ecc5a6df72015a07882b6001a153fe32cb83c51cb428b3b10289380c9be",
+      "bytes": 570741
+    },
+    "thumbnail.jpg": {
+      "sha256": "fa892300282e6a8d0107a5e9cb2c80706a8d0fbdc30ef4b2b51bef3b3afe4484",
+      "bytes": 125417
+    }
+  }
+}

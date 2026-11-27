@@ -1,0 +1,32 @@
+{
+  "shot": "reveal",
+  "width": 448,
+  "height": 336,
+  "samples": [
+    {
+      "motion_phase": 0.0,
+      "silhouette_iou": 0.9496,
+      "centroid_delta_px": 2.048,
+      "mean_abs_rgb_difference_on_overlap_0_255": 6.81,
+      "area_fraction_three": 0.2611,
+      "area_fraction_blender": 0.2708
+    },
+    {
+      "motion_phase": 0.5,
+      "silhouette_iou": 0.9786,
+      "centroid_delta_px": 0.808,
+      "mean_abs_rgb_difference_on_overlap_0_255": 9.02,
+      "area_fraction_three": 0.2644,
+      "area_fraction_blender": 0.2692
+    },
+    {
+      "motion_phase": 1.0,
+      "silhouette_iou": 0.97,
+      "centroid_delta_px": 2.964,
+      "mean_abs_rgb_difference_on_overlap_0_255": 10.3,
+      "area_fraction_three": 0.1131,
+      "area_fraction_blender": 0.1165
+    }
+  ],
+  "mask_method": "max RGB distance >12 from median of 4 corners in each raw frame"
+}

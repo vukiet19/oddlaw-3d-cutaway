@@ -1,0 +1,46 @@
+{
+  "three": {
+    "plain": {
+      "changed_px_over_3": 0,
+      "mean_abs_rgb": 0.0
+    },
+    "ink": {
+      "changed_px_over_3": 14870,
+      "mean_abs_rgb": 3.995
+    },
+    "shadow": {
+      "changed_px_over_3": 8407,
+      "mean_abs_rgb": 1.752
+    },
+    "ao": {
+      "changed_px_over_3": 8516,
+      "mean_abs_rgb": 0.483
+    },
+    "combined": {
+      "changed_px_over_3": 22863,
+      "mean_abs_rgb": 5.705
+    }
+  },
+  "blender": {
+    "plain": {
+      "changed_px_over_3": 0,
+      "mean_abs_rgb": 0.0
+    },
+    "ink": {
+      "changed_px_over_3": 16655,
+      "mean_abs_rgb": 2.156
+    },
+    "shadow": {
+      "changed_px_over_3": 13305,
+      "mean_abs_rgb": 1.781
+    },
+    "ao": {
+      "changed_px_over_3": 719,
+      "mean_abs_rgb": 0.285
+    },
+    "combined": {
+      "changed_px_over_3": 27262,
+      "mean_abs_rgb": 4.104
+    }
+  }
+}

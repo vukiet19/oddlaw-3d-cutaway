@@ -1,0 +1,44 @@
+{
+  "episode_id": "EXP01_dishwasher_cutaway_10s",
+  "title": "How Dishwasher Water Actually Recirculates (10s Cutaway Benchmark)",
+  "sample_rate": 24000,
+  "total_duration": 11.0286,
+  "beats": [
+    {
+      "id": "beat_1",
+      "index": 0,
+      "chapter_label": "01 \u00b7 Cutaway Shell",
+      "start": 0.0,
+      "end": 3.3824,
+      "duration": 3.3824,
+      "speech_duration": 3.1624,
+      "spoken_text": "Inside a dishwasher, water never just drains straight out.",
+      "display_latex": "",
+      "sfx": "whoosh"
+    },
+    {
+      "id": "beat_2",
+      "index": 1,
+      "chapter_label": "02 \u00b7 Pump & Spray",
+      "start": 3.3824,
+      "end": 6.9405,
+      "duration": 3.5581,
+      "speech_duration": 3.3381,
+      "spoken_text": "A bottom pump pushes water through pipes to spin the spray arm.",
+      "display_latex": "",
+      "sfx": "pop"
+    },
+    {
+      "id": "beat_3",
+      "index": 2,
+      "chapter_label": "03 \u00b7 Filter Loop",
+      "start": 6.9405,
+      "end": 11.0286,
+      "duration": 4.088,
+      "speech_duration": 3.638,
+      "spoken_text": "Droplets fall through the bottom filter and loop right back again.",
+      "display_latex": "",
+      "sfx": "chime"
+    }
+  ]
+}

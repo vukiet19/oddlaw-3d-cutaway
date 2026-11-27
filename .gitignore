@@ -1,0 +1,13 @@
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+models/*.onnx
+models/*.bin
+models/whisper-*/
+models/**/*.part
+.runtime-local.json
+.runtime-previous/
+.env
+.env.*
+build/

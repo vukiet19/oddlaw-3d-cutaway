@@ -1,0 +1,47 @@
+version: 1
+episode: {id: section-motion, title: A moving cross-section}
+video: {width: 448, height: 336, fps: 24}
+persist_state: true
+scene:
+  background: "#24343C"
+  camera:
+    position: [2.8, 1.4, 5]
+    target: [0, 0, 0]
+    projection: perspective
+    fov_y: 29
+  look: {outline_px: 2, outline_color: "#16242C", shadows: true, ao: true}
+  materials:
+    shell: {color: "#49929A"}
+    section: {color: "#F6AA5C"}
+    route: {color: "#C8DBD7"}
+    tracer: {color: "#F9D16C"}
+  objects:
+    - id: specimen
+      kind: sphere
+      radius: 1
+      material: shell
+      cut: {axis: z, at: 0.88, end_at: -0.74, side: positive, material: section, easing: ease-in-out}
+    - id: tube
+      kind: tube
+      material: route
+      radius: 0.025
+      curve: catmull-rom
+      points: [[-1.65,-0.9,0.7],[-0.85,-1.03,0.75],[0.17,-1.06,0.64],[1.28,-0.65,0.45]]
+    - id: marker
+      kind: sphere
+      radius: 0.095
+      material: tracer
+      motion:
+        curve: catmull-rom
+        easing: ease-in-out
+        path: [[-1.65,-0.9,0.7],[-0.85,-1.03,0.75],[0.17,-1.06,0.64],[1.28,-0.65,0.45]]
+shots:
+  - id: reveal
+    backend: three
+    frames: 7
+    camera: {end_fov_y: 27, easing: ease-in-out}
+  - id: hold
+    backend: blender
+    frames: 2
+audio: {mode: silent}
+thumbnail: {shot: reveal, frame: 3, title: A moving cross-section}

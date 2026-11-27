@@ -1,0 +1,77 @@
+{
+  "engine": "OddLaw 3D Cutaway Playbook",
+  "version": "1.0.0",
+  "episode": {
+    "id": "elbow-section",
+    "title": "Inside the bend",
+    "audience": "English-speaking viewers",
+    "language": "en-US",
+    "brief": "Follow one water marker around the bore of a physically sectioned elbow fitting."
+  },
+  "run": "20261126T151615Z-b0c1bff425",
+  "duration_seconds": 3.5,
+  "elapsed_seconds": 40.883,
+  "inputs": {
+    "yaml": {
+      "path": "elbow.yaml",
+      "sha256": "dbef49a6180b4082be8c8d8f998ee161542ac6c73d09523dd9296d651bb07750"
+    },
+    "asset.fitting": {
+      "path": "elbow_section.glb",
+      "sha256": "1a1bf5ca16f9f6a6281b2446df5fa8961c8c879e3b7952d010596643cb8abc87"
+    }
+  },
+  "timeline": [
+    {
+      "shot": "inlet",
+      "backend": "three",
+      "first_frame": 0,
+      "frames": 42,
+      "render_and_composite_seconds": 21.091,
+      "reference_ids": []
+    },
+    {
+      "shot": "outlet",
+      "backend": "blender",
+      "first_frame": 42,
+      "frames": 42,
+      "render_and_composite_seconds": 19.362,
+      "reference_ids": []
+    }
+  ],
+  "audio": {
+    "mode": "silent"
+  },
+  "thumbnail": {
+    "shot": "outlet",
+    "frame": 12,
+    "title": "Inside the bend"
+  },
+  "font": {
+    "name": "Inter.ttf",
+    "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"
+  },
+  "technical_qa": {
+    "decoded_frames": 84,
+    "fps": 24,
+    "size": [
+      960,
+      540
+    ],
+    "audio_seconds": 3.5,
+    "video_seconds": 3.5,
+    "video_codec": "h264",
+    "pixel_format": "yuv420p",
+    "audio_codec": "aac"
+  },
+  "outputs": {
+    "final.mp4": {
+      "sha256": "8dfd9ed82c260680030e292f09cf5ace208b8f9c30721a678f2986a5269d1fca",
+      "bytes": 36390
+    },
+    "thumbnail.jpg": {
+      "sha256": "e87ea5de04ac158756644d76eb3cb8f484a00d8a6d1618495396117685b790b2",
+      "bytes": 34714
+    }
+  }
+}

@@ -1,0 +1,40 @@
+version: 1
+episode:
+  id: elbow-section
+  title: Inside the bend
+  audience: English-speaking viewers
+  language: en-US
+  brief: Follow one water marker around the bore of a physically sectioned elbow fitting.
+video: {width: 960, height: 540, fps: 24}
+assets:
+  fitting: elbow_section.glb
+scene:
+  background: "#142C35"
+  camera: {position: [1.1, 0.85, 5.5], target: [0, 0, 0], span: 2.55}
+  materials:
+    marker: {color: "#F5DE6D", roughness: 0.5}
+  objects:
+    - {id: fitting, kind: glb, asset: fitting}
+    - {id: tracer, kind: sphere, radius: 0.077, material: marker, position: [-0.86, -0.46, 0]}
+shots:
+  - id: inlet
+    backend: three
+    frames: 42
+    label: Inlet
+    caption: Follow the marker inside the pipe.
+    overrides:
+      tracer:
+        motion:
+          path: [[-0.86, -0.46, 0], [-0.55, -0.46, 0], [-0.304, -0.428, 0], [-0.075, -0.333, 0], [0.122, -0.182, 0]]
+  - id: outlet
+    backend: blender
+    frames: 42
+    label: Outlet
+    caption: The hollow bend turns the flow.
+    overrides:
+      tracer:
+        position: [0.122, -0.182, 0]
+        motion:
+          path: [[0.122, -0.182, 0], [0.273, 0.015, 0], [0.368, 0.244, 0], [0.4, 0.49, 0], [0.4, 0.80, 0]]
+audio: {mode: silent}
+thumbnail: {shot: outlet, frame: 12, title: Inside the bend}

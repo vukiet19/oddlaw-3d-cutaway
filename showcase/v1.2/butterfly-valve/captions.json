@@ -1,0 +1,148 @@
+{
+  "episode_id": "butterfly-valve-12",
+  "language": "en",
+  "total_duration": 6.625,
+  "word_count": 15,
+  "alignment": [
+    {
+      "shot": "closed",
+      "language": "en",
+      "words": 5,
+      "matched_asr_tokens": 5,
+      "unmatched_tokens_review": 0
+    },
+    {
+      "shot": "quarter-turn",
+      "language": "en",
+      "words": 5,
+      "matched_asr_tokens": 5,
+      "unmatched_tokens_review": 0
+    },
+    {
+      "shot": "open",
+      "language": "en",
+      "words": 5,
+      "matched_asr_tokens": 5,
+      "unmatched_tokens_review": 0
+    }
+  ],
+  "chunks": [
+    {
+      "text": "A disc seals",
+      "start": 0.0101,
+      "end": 0.64,
+      "words": [
+        {
+          "word": "A",
+          "start": 0.0101,
+          "end": 0.08
+        },
+        {
+          "word": "disc",
+          "start": 0.08,
+          "end": 0.26
+        },
+        {
+          "word": "seals",
+          "start": 0.26,
+          "end": 0.64
+        }
+      ]
+    },
+    {
+      "text": "the pipe.",
+      "start": 0.64,
+      "end": 1.1,
+      "words": [
+        {
+          "word": "the",
+          "start": 0.64,
+          "end": 0.86
+        },
+        {
+          "word": "pipe.",
+          "start": 0.86,
+          "end": 1.1
+        }
+      ]
+    },
+    {
+      "text": "Turn the shaft",
+      "start": 2.18,
+      "end": 2.66,
+      "words": [
+        {
+          "word": "Turn",
+          "start": 2.18,
+          "end": 2.3
+        },
+        {
+          "word": "the",
+          "start": 2.3,
+          "end": 2.46
+        },
+        {
+          "word": "shaft",
+          "start": 2.46,
+          "end": 2.66
+        }
+      ]
+    },
+    {
+      "text": "ninety degrees.",
+      "start": 2.66,
+      "end": 3.48,
+      "words": [
+        {
+          "word": "ninety",
+          "start": 2.66,
+          "end": 3.02
+        },
+        {
+          "word": "degrees.",
+          "start": 3.02,
+          "end": 3.48
+        }
+      ]
+    },
+    {
+      "text": "Water passes on",
+      "start": 4.3856,
+      "end": 5.36,
+      "words": [
+        {
+          "word": "Water",
+          "start": 4.3856,
+          "end": 4.64
+        },
+        {
+          "word": "passes",
+          "start": 4.64,
+          "end": 5.04
+        },
+        {
+          "word": "on",
+          "start": 5.04,
+          "end": 5.36
+        }
+      ]
+    },
+    {
+      "text": "either side.",
+      "start": 5.36,
+      "end": 5.88,
+      "words": [
+        {
+          "word": "either",
+          "start": 5.36,
+          "end": 5.5
+        },
+        {
+          "word": "side.",
+          "start": 5.5,
+          "end": 5.88
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+version: 1
+video: {width: 1920, height: 1080, fps: 24}
+persist_state: true
+scene:
+  background: "#102631"
+  look:
+    shadows: true
+    ao: true
+    outline_color: "#192D37"
+    outline_px: 1.6
+theme:
+  card_color: "#0D1B26"
+  card_opacity: 0.90
+  text_color: "#FBF9F4"
+  accent_color: "#89E8DA"
+  safe_zone:
+    left: 0.05
+    right: 0.05
+    top: 0.07
+    bottom: 0.10

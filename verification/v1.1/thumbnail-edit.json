@@ -1,0 +1,15 @@
+{
+  "change": "thumbnail title only",
+  "shot_cache_hits": [
+    "closed",
+    "quarter-turn",
+    "open"
+  ],
+  "frames": 159,
+  "thumbnail_changed": true,
+  "video_bytes_identical": true,
+  "decoded_picture_identical": true,
+  "decoded_audio_identical": true,
+  "subtitle_track_identical": true,
+  "seconds": 43.805
+}

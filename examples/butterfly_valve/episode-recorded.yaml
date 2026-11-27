@@ -1,0 +1,85 @@
+version: 1
+episode:
+  id: butterfly-valve-recorded
+  title: The quarter-turn valve
+  audience: English-speaking viewers in the US and UK
+  language: en-US
+  brief: Show why a butterfly valve can open without taking its disc out of the pipe.
+video: {width: 1080, height: 1920, fps: 24}
+references:
+  - id: valve-principle
+    file: references/mechanism.md
+    note: Disc and shaft geometry, open orientation, limits of the tracer analogy.
+assets:
+  housing: assets/sectioned_housing.glb
+  timed-captions: assets/aligned_words.json
+captions_asset: timed-captions
+scene:
+  background: "#102631"
+  camera:
+    position: [8.5, 2.0, 2.0]
+    target: [0, 0.29, 0]
+    span: 5.9
+  materials:
+    bronze: {color: "#ED9856", metalness: 0.17, roughness: 0.44}
+    shaft-metal: {color: "#B4C4C6", metalness: 0.20, roughness: 0.38}
+    rubber: {color: "#26353B", roughness: 0.72}
+    enamel: {color: "#457985", roughness: 0.51}
+    rubber-section: {color: "#8B9B9C", roughness: 0.68}
+    stream: {color: "#6DE8EA", roughness: 0.28}
+  objects:
+    - {id: case, kind: glb, asset: housing}
+    # Disc closed against this fixed seat. The near half of the seat is sectioned.
+    - id: seat
+      kind: torus
+      material: rubber
+      radius: 0.760
+      minor_radius: 0.051
+      rotation: [0, 0, 90]
+      cut: {axis: z, side: positive, at: 0.16, material: rubber-section}
+    - {id: bonnet, kind: cylinder, material: enamel, radius: 0.185, height: 0.27, position: [0, 1.03, 0]}
+    - {id: packing, kind: cylinder, material: rubber, radius: 0.120, height: 0.060, position: [0, 1.19, 0]}
+    # Only the stem, handle and disc belong to the moving assembly.
+    - {id: rotating-assembly, kind: group}
+    - {id: disc, kind: cylinder, parent: rotating-assembly, radius: 0.710, height: 0.075, rotation: [0, 0, 90], material: bronze}
+    - {id: stem, kind: cylinder, parent: rotating-assembly, radius: 0.070, height: 2.34, position: [0, 0.32, 0], material: shaft-metal}
+    - {id: handle, kind: box, parent: rotating-assembly, size: [0.15, 0.10, 0.99], position: [0, 1.45, 0.42], material: bronze}
+    - {id: grip, kind: box, parent: rotating-assembly, size: [0.17, 0.12, 0.39], position: [0, 1.45, 0.73], material: rubber}
+    # These point markers stand for parcels of water, one on each side of the open disc.
+    - {id: water-near, kind: sphere, radius: 0.073, position: [-1.15, 0.00, 0.39], material: stream}
+    - {id: water-far, kind: sphere, radius: 0.073, position: [-1.25, -0.21, -0.36], material: stream}
+shots:
+  - id: closed
+    backend: three
+    frames: 72
+    camera: {span: 6.45, end_span: 5.9}
+    label: Closed
+    caption: A disc seals the pipe.
+    spoken: A disc seals the pipe.
+    reference_ids: [valve-principle]
+  - id: quarter-turn
+    backend: blender
+    frames: 72
+    label: Quarter turn
+    caption: Turn the shaft ninety degrees.
+    spoken: Turn the shaft ninety degrees.
+    overrides:
+      rotating-assembly:
+        motion: {end_rotation: [0, 90, 0]}
+    reference_ids: [valve-principle]
+  - id: open
+    backend: three
+    frames: 72
+    label: Open
+    caption: Water passes on either side.
+    spoken: Water passes on either side.
+    overrides:
+      rotating-assembly: {rotation: [0, 90, 0]}
+      water-near: {motion: {end_position: [1.22, 0.00, 0.39]}}
+      water-far: {motion: {end_position: [1.12, -0.21, -0.36]}}
+    reference_ids: [valve-principle]
+audio: {mode: file, file: assets/narration.wav}
+thumbnail:
+  shot: quarter-turn
+  frame: 38
+  title: Why a quarter turn works

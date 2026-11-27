@@ -1,0 +1,244 @@
+{
+  "episode_id": "EXP01_dishwasher_cutaway_10s",
+  "total_duration": 11.0286,
+  "word_count": 32,
+  "chunks": [
+    {
+      "text": "Inside a dishwasher,",
+      "start": 0.0,
+      "end": 0.84,
+      "words": [
+        {
+          "word": "Inside",
+          "start": 0.0,
+          "end": 0.3
+        },
+        {
+          "word": "a",
+          "start": 0.3,
+          "end": 0.42
+        },
+        {
+          "word": "dishwasher,",
+          "start": 0.42,
+          "end": 0.84
+        }
+      ]
+    },
+    {
+      "text": "water never just",
+      "start": 1.32,
+      "end": 2.14,
+      "words": [
+        {
+          "word": "water",
+          "start": 1.32,
+          "end": 1.58
+        },
+        {
+          "word": "never",
+          "start": 1.58,
+          "end": 1.82
+        },
+        {
+          "word": "just",
+          "start": 1.82,
+          "end": 2.14
+        }
+      ]
+    },
+    {
+      "text": "drains straight out.",
+      "start": 2.14,
+      "end": 3.02,
+      "words": [
+        {
+          "word": "drains",
+          "start": 2.14,
+          "end": 2.36
+        },
+        {
+          "word": "straight",
+          "start": 2.36,
+          "end": 2.74
+        },
+        {
+          "word": "out.",
+          "start": 2.74,
+          "end": 3.02
+        }
+      ]
+    },
+    {
+      "text": "A bottom pump",
+      "start": 3.42,
+      "end": 3.98,
+      "words": [
+        {
+          "word": "A",
+          "start": 3.42,
+          "end": 3.47
+        },
+        {
+          "word": "bottom",
+          "start": 3.44,
+          "end": 3.7
+        },
+        {
+          "word": "pump",
+          "start": 3.7,
+          "end": 3.98
+        }
+      ]
+    },
+    {
+      "text": "pushes water through",
+      "start": 3.98,
+      "end": 5.02,
+      "words": [
+        {
+          "word": "pushes",
+          "start": 3.98,
+          "end": 4.34
+        },
+        {
+          "word": "water",
+          "start": 4.34,
+          "end": 4.68
+        },
+        {
+          "word": "through",
+          "start": 4.68,
+          "end": 5.02
+        }
+      ]
+    },
+    {
+      "text": "pipes to spin",
+      "start": 5.02,
+      "end": 5.8,
+      "words": [
+        {
+          "word": "pipes",
+          "start": 5.02,
+          "end": 5.24
+        },
+        {
+          "word": "to",
+          "start": 5.24,
+          "end": 5.56
+        },
+        {
+          "word": "spin",
+          "start": 5.56,
+          "end": 5.8
+        }
+      ]
+    },
+    {
+      "text": "the spray arm.",
+      "start": 5.8,
+      "end": 6.56,
+      "words": [
+        {
+          "word": "the",
+          "start": 5.8,
+          "end": 6.0
+        },
+        {
+          "word": "spray",
+          "start": 6.0,
+          "end": 6.18
+        },
+        {
+          "word": "arm.",
+          "start": 6.18,
+          "end": 6.56
+        }
+      ]
+    },
+    {
+      "text": "Droplets fall through",
+      "start": 6.98,
+      "end": 7.9,
+      "words": [
+        {
+          "word": "Droplets",
+          "start": 6.98,
+          "end": 7.3
+        },
+        {
+          "word": "fall",
+          "start": 7.3,
+          "end": 7.6
+        },
+        {
+          "word": "through",
+          "start": 7.6,
+          "end": 7.9
+        }
+      ]
+    },
+    {
+      "text": "the bottom filter",
+      "start": 7.9,
+      "end": 8.62,
+      "words": [
+        {
+          "word": "the",
+          "start": 7.9,
+          "end": 8.0
+        },
+        {
+          "word": "bottom",
+          "start": 8.0,
+          "end": 8.3
+        },
+        {
+          "word": "filter",
+          "start": 8.3,
+          "end": 8.62
+        }
+      ]
+    },
+    {
+      "text": "and loop right",
+      "start": 8.62,
+      "end": 9.8,
+      "words": [
+        {
+          "word": "and",
+          "start": 8.62,
+          "end": 9.26
+        },
+        {
+          "word": "loop",
+          "start": 9.26,
+          "end": 9.46
+        },
+        {
+          "word": "right",
+          "start": 9.46,
+          "end": 9.8
+        }
+      ]
+    },
+    {
+      "text": "back again.",
+      "start": 9.8,
+      "end": 10.42,
+      "words": [
+        {
+          "word": "back",
+          "start": 9.8,
+          "end": 10.08
+        },
+        {
+          "word": "again.",
+          "start": 10.08,
+          "end": 10.42
+        }
+      ]
+    }
+  ]
+}

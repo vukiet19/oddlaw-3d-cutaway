@@ -1,0 +1,3 @@
+Relative cue after lengthening shot 1: [105, 178]
+Verified 24 auto-timed shots and 24 sound cues across 1366 frames; final valve rotation 90 degrees
+Glyph coverage unchanged across five highlights; each word changes colour

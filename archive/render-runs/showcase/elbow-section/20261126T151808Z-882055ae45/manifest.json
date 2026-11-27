@@ -1,0 +1,122 @@
+{
+  "engine": "OddLaw 3D Cutaway Playbook",
+  "version": "1.0.0",
+  "episode": {
+    "id": "elbow-section",
+    "title": "Inside the bend",
+    "audience": "English-speaking viewers",
+    "language": "en-US",
+    "brief": "Follow one water marker around the bore of a physically sectioned elbow fitting."
+  },
+  "run": "20261126T151808Z-882055ae45",
+  "duration_seconds": 3.5,
+  "elapsed_seconds": 1.952,
+  "inputs": {
+    "yaml": {
+      "path": "elbow.yaml",
+      "sha256": "dbef49a6180b4082be8c8d8f998ee161542ac6c73d09523dd9296d651bb07750"
+    },
+    "asset.fitting": {
+      "path": "elbow_section.glb",
+      "sha256": "1a1bf5ca16f9f6a6281b2446df5fa8961c8c879e3b7952d010596643cb8abc87"
+    }
+  },
+  "timeline": [
+    {
+      "shot": "inlet",
+      "backend": "three",
+      "first_frame": 0,
+      "frames": 42,
+      "render_and_composite_seconds": 0.531,
+      "reference_ids": []
+    },
+    {
+      "shot": "outlet",
+      "backend": "blender",
+      "first_frame": 42,
+      "frames": 42,
+      "render_and_composite_seconds": 0.5,
+      "reference_ids": []
+    }
+  ],
+  "audio": {
+    "mode": "silent"
+  },
+  "thumbnail": {
+    "shot": "outlet",
+    "frame": 12,
+    "title": "Inside the bend"
+  },
+  "font": {
+    "name": "Inter.ttf",
+    "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"
+  },
+  "technical_qa": {
+    "decoded_frames": 84,
+    "fps": 24,
+    "size": [
+      960,
+      540
+    ],
+    "audio_seconds": 3.5,
+    "video_seconds": 3.5,
+    "video_codec": "h264",
+    "pixel_format": "yuv420p",
+    "audio_codec": "aac",
+    "contact_sheet_frames": [
+      0,
+      20,
+      41,
+      42,
+      62,
+      83
+    ]
+  },
+  "outputs": {
+    "final.mp4": {
+      "sha256": "8dfd9ed82c260680030e292f09cf5ace208b8f9c30721a678f2986a5269d1fca",
+      "bytes": 36390
+    },
+    "thumbnail.jpg": {
+      "sha256": "e87ea5de04ac158756644d76eb3cb8f484a00d8a6d1618495396117685b790b2",
+      "bytes": 34714
+    },
+    "qa_contact.jpg": {
+      "sha256": "52d68894bcdfa5fa8d0f53e6ffd13bb925c4499a7ae5fb05ecbe73f190a094e6",
+      "bytes": 44436
+    }
+  },
+  "tools": {
+    "python": "3.12.0",
+    "pillow": "13.0.0",
+    "pyyaml": "6.0.4",
+    "ffmpeg": "ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+    "node": "v24.14.1",
+    "node_packages": {
+      "three": "0.187.0",
+      "three-bvh-csg": "0.0.19",
+      "three-mesh-bvh": "0.10.0",
+      "remotion": "4.0.546",
+      "@remotion/renderer": "4.0.546"
+    },
+    "blender": "Blender 5.2.3 LTS",
+    "chrome_executable_sha256": "7438b8758a49df9e4c414a252e100069cc9ef8571eff92741d38425e44ea31f8",
+    "implementation_sha256": {
+      "playbook.py": "28ae5a361d139b632d0d1b85d7299d8aef53d6623db2bc8c01819188777c0264",
+      "core/app.py": "241d000065f4b60092302535d3b8d12983cc008b79da5b69d0f39449cd79bde8",
+      "core/layout.py": "302d9856daeae26bdad4cf37e75fadf5db87142bb0e64c7d64b155fd15759673",
+      "core/media.py": "f0ecef3d73d9a630c45e3d1e9fe84f83f1646eaed3b3512c472f87f630189560",
+      "core/narrate.py": "098a0fc30457a90ee00b41f47cb1a108d80fa235a86ef8325ee9fd38954f3db5",
+      "core/recipe.py": "6061857a2017a5a8d344af6b6d5b6ef9ba25b0c2d01edbcce607870c930ecfe5",
+      "core/review.py": "8d8139f1bbb265e38422f82894d7f54c7223f948e89435b9a9e5b49ce52f1212",
+      "core/shot_cache.py": "d7f8e6e424d8a709b12e2458e88e083f1db3b98c7969cf4e2c72cc831e7f7e12",
+      "renderer/blender_scene.py": "de098c78fb244902b17c5cb93c5cf685f150448aeab5d9b6d3aeea44238834ad",
+      "renderer/compile.cjs": "3e1ad3deb6f28cec2dd1876bf01f42c36c81ab966446cb6b6cf328bc40ce6cbd",
+      "renderer/package-lock.json": "e6e8c540feee681dc35a6c4448b40a27f42a2f411b61464dca9be664e08c3dad",
+      "renderer/package.json": "1f6db1d442b0e7cd7f124d9fe2ab0cce48b2f4c4fc6117d5b1f30ee4b59e5b63",
+      "renderer/render.py": "0fa7d48059442bb165a16b148afb4aa0b243bb77e4e962b7774ac81e4d277988",
+      "renderer/render_three.cjs": "f5e7e9823ad19b188d4224901bc5db02ed80525555c6f350a3b642993fee0318",
+      "renderer/stage.jsx": "858b995503037006a6338e710535b778da123c5ae64a75cd4c18a43da024248e"
+    }
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "engine": "OddLaw 3D Cutaway Playbook",
+  "version": "1.0.0",
+  "episode": {
+    "id": "butterfly-valve",
+    "title": "The quarter-turn valve",
+    "audience": "English-speaking viewers in the US and UK",
+    "language": "en-US",
+    "brief": "Show why a butterfly valve can open without taking its disc out of the pipe."
+  },
+  "run": "20261126T152814Z-e80a41ba2d",
+  "duration_seconds": 9.0,
+  "elapsed_seconds": 84.396,
+  "inputs": {
+    "yaml": {
+      "path": "episode.yaml",
+      "sha256": "1ecb808139eb4ee28a790cee1f3931be94929a51095dc8d1db07190ced1bb83a"
+    },
+    "asset.housing": {
+      "path": "assets\\sectioned_housing.glb",
+      "sha256": "30046ed5298f2180ab2265f49ca4203431fe12ad767e2784970075bbfd90a8db"
+    },
+    "reference.valve-principle": {
+      "path": "references\\mechanism.md",
+      "sha256": "3a9abfd43a188037ad3bf00e512e63a3e43bbb73675bf34750a4adcf14010b5d"
+    },
+    "audio.file": {
+      "path": "assets\\narration.wav",
+      "sha256": "45af2a0f6ca27f07ac04049cdfa917629a50bd5e7168f0bc0ccecc3992713440"
+    }
+  },
+  "timeline": [
+    {
+      "shot": "closed",
+      "backend": "three",
+      "first_frame": 0,
+      "frames": 72,
+      "render_and_composite_seconds": 20.392,
+      "reference_ids": [
+        "valve-principle"
+      ]
+    },
+    {
+      "shot": "quarter-turn",
+      "backend": "blender",
+      "first_frame": 72,
+      "frames": 72,
+      "render_and_composite_seconds": 43.176,
+      "reference_ids": [
+        "valve-principle"
+      ]
+    },
+    {
+      "shot": "open",
+      "backend": "three",
+      "first_frame": 144,
+      "frames": 72,
+      "render_and_composite_seconds": 16.913,
+      "reference_ids": [
+        "valve-principle"
+      ]
+    }
+  ],
+  "audio": {
+    "mode": "file",
+    "file": "assets/narration.wav"
+  },
+  "thumbnail": {
+    "shot": "quarter-turn",
+    "frame": 38,
+    "title": "Why a quarter turn works"
+  },
+  "font": {
+    "name": "Inter.ttf",
+    "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"
+  },
+  "technical_qa": {
+    "decoded_frames": 216,
+    "fps": 24,
+    "size": [
+      1080,
+      1920
+    ],
+    "audio_seconds": 9.0,
+    "video_seconds": 9.0,
+    "video_codec": "h264",
+    "pixel_format": "yuv420p",
+    "audio_codec": "aac",
+    "contact_sheet_frames": [
+      0,
+      35,
+      71,
+      72,
+      107,
+      143,
+      144,
+      179,
+      215
+    ]
+  },
+  "outputs": {
+    "final.mp4": {
+      "sha256": "5928ef06f461196c5e4b363d910acfd20cae2881b05d3e22d9c04342f1204c0b",
+      "bytes": 600082
+    },
+    "thumbnail.jpg": {
+      "sha256": "bd92b42e7ecbc8c33ae93d7f0e65a5054e0fb1518dc6d61b19b2695b7691db71",
+      "bytes": 134461
+    },
+    "qa_contact.jpg": {
+      "sha256": "55a22423f3e77ff2d9bb84790dc003e8686cf154b028ecfc0d84fc30dd436fb4",
+      "bytes": 94636
+    },
+    "captions.json": {
+      "bytes": 2708,
+      "sha256": "354953eb116d3b50746ffa395dd906fb851be5c1505f8ef63760fdb5b79e4b84"
+    }
+  },
+  "tools": {
+    "python": "3.12.0",
+    "pillow": "13.0.0",
+    "pyyaml": "6.0.4",
+    "ffmpeg": "ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+    "node": "v24.14.1",
+    "node_packages": {
+      "three": "0.187.0",
+      "three-bvh-csg": "0.0.19",
+      "three-mesh-bvh": "0.10.0",
+      "remotion": "4.0.546",
+      "@remotion/renderer": "4.0.546"
+    },
+    "blender": "Blender 5.2.3 LTS",
+    "chrome_executable_sha256": "7438b8758a49df9e4c414a252e100069cc9ef8571eff92741d38425e44ea31f8",
+    "implementation_sha256": {
+      "playbook.py": "28ae5a361d139b632d0d1b85d7299d8aef53d6623db2bc8c01819188777c0264",
+      "core/app.py": "da9ce24782f43e47a722d10e146a1f9b5ef61ad1af038833e9c445796b6b2364",
+      "core/layout.py": "b5eb54758e8a35021cadab8d6b4bda8f5e2c5747b1aaf9363c8b4226adf9f367",
+      "core/media.py": "f0ecef3d73d9a630c45e3d1e9fe84f83f1646eaed3b3512c472f87f630189560",
+      "core/narrate.py": "098a0fc30457a90ee00b41f47cb1a108d80fa235a86ef8325ee9fd38954f3db5",
+      "core/recipe.py": "a9ab79b7a65369aa85ced88c8c309c45953fbd4e6a3772d2d10f9e7bbc5970e1",
+      "core/review.py": "8d8139f1bbb265e38422f82894d7f54c7223f948e89435b9a9e5b49ce52f1212",
+      "core/shot_cache.py": "d7f8e6e424d8a709b12e2458e88e083f1db3b98c7969cf4e2c72cc831e7f7e12",
+      "core/timed_captions.py": "449e8ffd9b14b12a263fa6e82fc06698acac0064893af8505b8efd373e76aeb4",
+      "renderer/blender_scene.py": "de098c78fb244902b17c5cb93c5cf685f150448aeab5d9b6d3aeea44238834ad",
+      "renderer/compile.cjs": "3e1ad3deb6f28cec2dd1876bf01f42c36c81ab966446cb6b6cf328bc40ce6cbd",
+      "renderer/package-lock.json": "e6e8c540feee681dc35a6c4448b40a27f42a2f411b61464dca9be664e08c3dad",
+      "renderer/package.json": "1f6db1d442b0e7cd7f124d9fe2ab0cce48b2f4c4fc6117d5b1f30ee4b59e5b63",
+      "renderer/render.py": "0fa7d48059442bb165a16b148afb4aa0b243bb77e4e962b7774ac81e4d277988",
+      "renderer/render_three.cjs": "f5e7e9823ad19b188d4224901bc5db02ed80525555c6f350a3b642993fee0318",
+      "renderer/stage.jsx": "858b995503037006a6338e710535b778da123c5ae64a75cd4c18a43da024248e",
+      "asset_lab/word_alignment.py": "d17b81e2e07da577d34b3c288b7a3a841c493b9aa6096b169b7a7e77d384e3b3",
+      "asset_lab/align_narration.py": "60fefaa1f4d53905d81f086ae94fb9f0a1bd2a748846b7658c13014b665225d5"
+    },
+    "faster_whisper": "1.2.1",
+    "alignment_model_sha256": "2a166925539a16005f14ff328359f9b9adb9dc4fb631bb3b227526862e93e2ef"
+  },
+  "caption_alignment": [
+    {
+      "shot": "closed",
+      "words": 5,
+      "matched_asr_tokens": 5,
+      "unmatched_tokens_review": 0
+    },
+    {
+      "shot": "quarter-turn",
+      "words": 5,
+      "matched_asr_tokens": 4,
+      "unmatched_tokens_review": 1
+    },
+    {
+      "shot": "open",
+      "words": 5,
+      "matched_asr_tokens": 5,
+      "unmatched_tokens_review": 0
+    }
+  ]
+}

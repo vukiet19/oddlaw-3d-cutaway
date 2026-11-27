@@ -1,0 +1,126 @@
+{
+  "dimensions": [
+    1080,
+    1920
+  ],
+  "shots": [
+    "closed",
+    "open"
+  ],
+  "runtime": {
+    "platform": "Windows",
+    "renderer": [
+      "Node.js",
+      "Chromium",
+      "Blender"
+    ]
+  },
+  "timing_scope": "raw uncompressed PNG shot render; no media compositing, TTS or shot cache",
+  "v1.0": {
+    "wall_seconds": 47.685,
+    "stages": [
+      {
+        "shot": "closed",
+        "wall_seconds": 24.421,
+        "concurrency": 1
+      },
+      {
+        "shot": "open",
+        "wall_seconds": 23.264,
+        "concurrency": 1
+      }
+    ]
+  },
+  "v1.1_cold": {
+    "wall_seconds": 20.899,
+    "stages": [
+      {
+        "shot": "closed",
+        "wall_seconds": 16.585,
+        "ok": true,
+        "select_seconds": 0.412,
+        "frames_seconds": 3.989,
+        "concurrency": 2,
+        "session_start": true,
+        "ready": true,
+        "bundle_cache_hit": false,
+        "bundle_seconds": 11.089,
+        "browser_seconds": 0.416,
+        "compile_seconds": 0.176
+      },
+      {
+        "shot": "open",
+        "wall_seconds": 3.954,
+        "ok": true,
+        "select_seconds": 0.179,
+        "frames_seconds": 3.567,
+        "concurrency": 2,
+        "session_start": false,
+        "compile_seconds": 0.143
+      }
+    ]
+  },
+  "v1.1_warm": {
+    "wall_seconds": 10.598,
+    "stages": [
+      {
+        "shot": "closed",
+        "wall_seconds": 5.265,
+        "ok": true,
+        "select_seconds": 0.416,
+        "frames_seconds": 3.742,
+        "concurrency": 2,
+        "session_start": true,
+        "ready": true,
+        "bundle_cache_hit": true,
+        "bundle_seconds": 0.29,
+        "browser_seconds": 0.248,
+        "compile_seconds": 0.133
+      },
+      {
+        "shot": "open",
+        "wall_seconds": 4.998,
+        "ok": true,
+        "select_seconds": 0.249,
+        "frames_seconds": 4.484,
+        "concurrency": 2,
+        "session_start": false,
+        "compile_seconds": 0.169
+      }
+    ]
+  },
+  "parity": {
+    "v1.1_cold": {
+      "closed": {
+        "frames": 72,
+        "pixel_identical": 64,
+        "max_channel_delta": 1
+      },
+      "open": {
+        "frames": 72,
+        "pixel_identical": 69,
+        "max_channel_delta": 1
+      }
+    },
+    "v1.1_warm": {
+      "closed": {
+        "frames": 72,
+        "pixel_identical": 68,
+        "max_channel_delta": 1
+      },
+      "open": {
+        "frames": 72,
+        "pixel_identical": 72,
+        "max_channel_delta": 0
+      }
+    }
+  },
+  "sources_sha256": {
+    "blender_scene.py": "43f0088f643c874b129dc86bdabad7753f265de382366ab2dc858985929721e3",
+    "compile.cjs": "23b0feb82abda35d3f168003a0a907166fcc12d370e4f9fd370e0292f2a0155b",
+    "render.py": "9c407e10b8807c276ace90affe0488a5d2a65e79737905c3787e80a581782f0a",
+    "render_three.cjs": "0eb96097406a51d0be54be072abf89967d76d69c7c8e8d11c02f56ab2b238661",
+    "stage.jsx": "d3cead56e717ad607148821ee048f0e2ad945213c5a5a9747081fdf913c5cd6a",
+    "technical-look.jsx": "82d07f0592832aba25765e4fa108791c051f4294b024446a515225a43d3f8149"
+  }
+}

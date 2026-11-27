@@ -1,0 +1,30 @@
+{
+  "episode_id": "EXP01_dishwasher_cutaway_10s",
+  "duration_sec": 11.0286,
+  "total_frames": 331,
+  "resolution": "1080x1920 @ 30fps",
+  "pipeline_A_threejs": {
+    "total_wall_sec": 33.064,
+    "sec_per_frame": 0.0999,
+    "intermediate_disk_mb": 0.0,
+    "final_mp4_mb": 14.54,
+    "passed_technical_qa": true,
+    "audio_sync_delta_sec": 0.0224,
+    "artifact_mp4": "final_short_threejs.mp4"
+  },
+  "pipeline_B_blender52": {
+    "blender_3d_render_sec": 266.281,
+    "blender_avg_sec_per_frame": 0.7743,
+    "blender_max_sec_per_frame": 21.5947,
+    "remotion_compositing_sec": 43.756,
+    "total_wall_sec": 310.037,
+    "sec_per_frame_total": 0.9415,
+    "intermediate_png_sequence_mb": 684.46,
+    "blender_raw_mp4_mb": 9.65,
+    "final_mp4_mb": 10.89,
+    "passed_technical_qa": true,
+    "audio_sync_delta_sec": 0.0224,
+    "artifact_mp4": "final_short_blender.mp4"
+  },
+  "ab_comparison_sheet": "ab_comparison_sheet.png"
+}
