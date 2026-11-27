@@ -31,7 +31,7 @@ def test_alignment():
     assert len(aligned) == len(gt)
     assert all(w["start"] < w["end"] for w in aligned)
 
-    vi_gt = "Đĩa van xoay 90 độ".split()
+    vi_gt = "\u0110\u0129a van xoay 90 \u0111\u1ed9".split()
     vi_asr = [{"word": w, "start": i * 0.3, "end": (i + 1) * 0.3} for i, w in enumerate(vi_gt)]
     assert count_matched_tokens(vi_gt, vi_asr, lang="vi") == len(vi_gt)
     print("PASS test_alignment: numbers (0-9999), symbols (deg/%), and Unicode")

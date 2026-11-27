@@ -26,5 +26,6 @@
     "audio_sync_delta_sec": 0.0224,
     "artifact_mp4": "final_short_blender.mp4"
   },
-  "ab_comparison_sheet": "ab_comparison_sheet.png"
+  "ab_comparison_sheet": "ab_comparison_sheet.png",
+  "artifact_note": "The timing and file sizes describe the original experiment. The linked videos and comparison sheet are the later English-label rerenders."
 }

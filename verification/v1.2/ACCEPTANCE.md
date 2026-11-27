@@ -1,25 +1,23 @@
-# Nghiệm thu OddLaw 3D Cutaway Playbook v1.2.0
+# OddLaw 3D Cutaway Playbook v1.2.0 Acceptance Report
 
-Ngày 27/11/2026, trên máy Windows của OddLaw. Đợt kiểm tra tập trung vào nét viền, kính, phụ đề và các thành phần minh họa của v1.2.0. Hai mẫu v1.0 và v1.1 được dùng để kiểm tra tương thích.
+November 27, 2026, on the OddLaw Windows workstation. These checks focused on outlines, glass, captions, and illustration features in v1.2.0. The v1.0 and v1.1 examples were used to check compatibility.
 
-## Sản phẩm đối chiếu v1.2.0
+## v1.2.0 reference exports
 
-- **Flagship `butterfly-valve-12`** (`extends`, `theme.safe_zone`, `theme.watermark`, `visible`, `kind: arrow`, `kind: stream`, `callouts` 3D):
-  [Video](../../showcase/v1.2/butterfly-valve/final.mp4) · [Thumbnail](../../showcase/v1.2/butterfly-valve/thumbnail.jpg) · [QA Contact](../../showcase/v1.2/butterfly-valve/qa_contact.jpg) · [Manifest](../../showcase/v1.2/butterfly-valve/manifest.json)
-  - `159` khung (`52 + 53 + 54`) ở `1080 × 1920`, `24 fps`, `6,625 s`, khớp `15/15` từ phụ đề (`0` unmatched), tổng thời gian dựng mới `70,956 s`.
-- **Bản cập nhật `butterfly-valve-11`** (hạt nước ẩn ở shot 1–2, hiện từ shot 3):
-  [Video](../../showcase/v1.2/butterfly-valve-compatibility/final.mp4) · [Thumbnail](../../showcase/v1.2/butterfly-valve-compatibility/thumbnail.jpg) · [QA Contact](../../showcase/v1.2/butterfly-valve-compatibility/qa_contact.jpg) · [Manifest](../../showcase/v1.2/butterfly-valve-compatibility/manifest.json)
-  - `159` khung (`52 + 53 + 54`), `6,625 s`, tổng thời gian `68,232 s`.
+- **Flagship `butterfly-valve-12`.** This example uses `extends`, `theme.safe_zone`, `theme.watermark`, `visible`, `kind: arrow`, `kind: stream`, and 3D-anchored `callouts`. [Video](../../showcase/v1.2/butterfly-valve/final.mp4) · [Thumbnail](../../showcase/v1.2/butterfly-valve/thumbnail.jpg) · [Contact sheet](../../showcase/v1.2/butterfly-valve/qa_contact.jpg) · [Manifest](../../showcase/v1.2/butterfly-valve/manifest.json)
+  - 159 frames (52 + 53 + 54) at 1080 × 1920 and 24 fps, with a duration of 6.625 s. 15/15 caption words matched (0 unmatched). Rendering from scratch took 70.956 s in total.
+- **Updated `butterfly-valve-11`.** Water particles are hidden in shots 1 and 2 and visible from shot 3 onward. [Video](../../showcase/v1.2/butterfly-valve-compatibility/final.mp4) · [Thumbnail](../../showcase/v1.2/butterfly-valve-compatibility/thumbnail.jpg) · [Contact sheet](../../showcase/v1.2/butterfly-valve-compatibility/qa_contact.jpg) · [Manifest](../../showcase/v1.2/butterfly-valve-compatibility/manifest.json)
+  - 159 frames (52 + 53 + 54) with a duration of 6.625 s. The full run took 68.232 s.
 
-## Bảng kiểm chứng từng hạng mục
+## Verification results
 
-| Hạng mục | Bằng chứng & Số đo xác thực | Trạng thái |
+| Check | Evidence and measurements | Status |
 |---|---|---|
-| Phiên bản & môi trường (`doctor`, `validate`) | `.\oddlaw.cmd --version` trả `1.2.0`; `doctor` mã thoát `0`; cả `episode-v1.1.yaml` và `episode-v1.2.yaml` validate thành công. | **Đạt** |
-| Kính trong suốt trong Three.js (`technical-look.jsx`) | `check_v1_2.py`: sau khi bỏ qua mesh bán trong suốt ở lượt depth/normal pre-pass, vùng cơ cấu phía sau tấm kính `guard` (`opacity: 0.24`) giữ được **`2.480` pixel đường viền & AO** so với tắt `look`. Xem [look-board.jpg](visual/look-board.jpg). | **Đạt** |
-| Viền mặt cắt Blender & GLB (`blender_scene.py`, `make_housing.py`) | Đánh dấu biên thực mặt cắt CSG qua attribute `freestyle_edge` trong Blender 5.2 + hàn đỉnh GLB (`merge_vertices=True`) + cap dạng quad sạch trên `sectioned_housing.glb`. IoU mặt cắt động `section-motion.yaml` tăng lên **`96,79% – 98,60%`** ([comparison.jpg](visual/section-parity/comparison.jpg)); `blender / ao` tăng từ `719 → 926` pixel ([look-metrics.json](visual/look-metrics.json)). | **Đạt** |
-| `visible`, `kind: arrow`, `kind: stream` | Vật thể `visible: false` tạo `0` pixel sai khác (`getbbox() is None`); `arrow` + `stream` đạt IoU Three.js ↔ Blender **`0,9425 – 0,9430`** trên 3 pha chuyển động. | **Đạt** |
-| Preset `extends`, `theme`, `safe_zone`, `watermark`, `callouts` | `check_v1_2.py`: gộp preset, chống vòng lặp `extends`, ghi hash `preset.0` vào `manifest.json["inputs"]`, chặn chữ tràn `safe_zone`, dựng `watermark` chữ & PNG, và sửa chữ `callout` tái sử dụng **`100%` cache 3D** (`shot_cache_hit: true`). | **Đạt** |
-| Căn phụ đề số 0–9999, ký hiệu & Unicode (`word_alignment.py`) | `count_matched_tokens` khớp `11/11` từ trên `"90°"`, `"180"`, `"360"`, `"100%"`, `"25"` và `5/5` từ tiếng Việt `"Đĩa van xoay 90 độ"`. | **Đạt** |
-| Tương thích v1.0 & tốc độ Three.js | [benchmark-v1.2.json](benchmark-v1.2.json): khi bỏ `look`, toàn bộ 144 khung giữ `max_channel_delta: 1` so với `baseline-v1.0`; Three.js giảm từ `25,402 s` (`v1.0`) xuống `16,995 s` (`cold`) và **`9,602 s` (`warm`)**. | **Đạt** |
-| Tái sử dụng cache khi sửa bìa (`check_cover_edit.py`) | [thumbnail-edit.json](thumbnail-edit.json): trúng cache `3/3` shot, ảnh bìa thay đổi, MP4 khớp từng byte (`video_bytes_identical: true`), hình giải mã, tiếng và phụ đề giống hệt trong `24,771 s`. | **Đạt** |
+| Version and environment (`doctor`, `validate`) | `.\oddlaw.cmd --version` returned `1.2.0`. The `doctor` command exited with code `0`. Both `episode-v1.1.yaml` and `episode-v1.2.yaml` passed validation. | **Pass** |
+| Transparent glass in Three.js (`technical-look.jsx`) | In `check_v1_2.py`, excluding semitransparent meshes from the depth/normal prepass preserved outlines and ambient occlusion behind the `guard` glass (`opacity: 0.24`). The area showed **2,480 changed pixels** compared with the render with `look` disabled. [Visual reference](visual/look-board.jpg) | **Pass** |
+| Blender and GLB cutaway outlines (`blender_scene.py`, `make_housing.py`) | Blender 5.2 marks actual CSG cut edges with the `freestyle_edge` attribute. GLB vertices are welded (`merge_vertices=True`), and `sectioned_housing.glb` uses a clean quad cap. IoU for the animated cutaway in `section-motion.yaml` rose to **96.79%–98.60%**. The `blender / ao` comparison increased from 719 to 926 changed pixels. [Cutaway comparison](visual/section-parity/comparison.jpg) · [Visual measurements](visual/look-metrics.json) | **Pass** |
+| `visible`, `kind: arrow`, `kind: stream` | An object with `visible: false` produced 0 changed pixels (`getbbox() is None`). The arrow and stream together reached a Three.js–Blender IoU of **0.9425–0.9430** across three phases of motion. | **Pass** |
+| Presets and overlays (`extends`, `theme`, `safe_zone`, `watermark`, `callouts`) | `check_v1_2.py` verified preset merging, rejection of cyclic `extends` references, recording the `preset.0` hash in `manifest.json["inputs"]`, enforcement of text boundaries in `safe_zone`, and rendering text and PNG watermarks. Editing callout text reused **100% of cached 3D renders** (`shot_cache_hit: true`). | **Pass** |
+| Caption alignment for numbers 0–9999, symbols, and Unicode (`word_alignment.py`) | `count_matched_tokens` matched 11/11 words in a test containing `"90°"`, `"180"`, `"360"`, `"100%"`, and `"25"`, and 5/5 words in a Vietnamese Unicode fixture meaning “The valve disc turns 90 degrees”. | **Pass** |
+| v1.0 compatibility and Three.js performance | With `look` omitted, all 144 frames maintained `max_channel_delta: 1` against `baseline-v1.0`. Three.js render time fell from 25.402 s in v1.0 to 16.995 s cold and **9.602 s warm**. [v1.2 benchmark](benchmark-v1.2.json) | **Pass** |
+| Cache reuse after a thumbnail edit (`check_cover_edit.py`) | The run reused the cache for 3/3 shots and produced a different thumbnail. The MP4 was byte-identical (`video_bytes_identical: true`), and the decoded video, audio, and captions matched exactly. The check took 24.771 s. [Thumbnail edit results](thumbnail-edit.json) | **Pass** |

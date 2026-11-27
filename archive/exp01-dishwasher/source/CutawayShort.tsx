@@ -59,7 +59,7 @@ interface CalloutDef {
 const CALLOUTS: CalloutDef[] = [
   {
     id: "resin",
-    label: "HẠT LÀM MỀM",
+    label: "SOFTENER BEADS",
     sublabel: "RESIN SOFTENER",
     color: "#D97706",
     startSec: 0.75,
@@ -69,7 +69,7 @@ const CALLOUTS: CalloutDef[] = [
   },
   {
     id: "cutaway_shell",
-    label: "VỎ CẮT LỚP",
+    label: "SECTIONED TUB",
     sublabel: "CUTAWAY TUB",
     color: "#2979B5",
     startSec: 0.55,
@@ -79,7 +79,7 @@ const CALLOUTS: CalloutDef[] = [
   },
   {
     id: "spray_arm",
-    label: "TỰ QUAY",
+    label: "SPRAY ARM",
     sublabel: "SELF-SPINNING ARM",
     color: "#2979B5",
     startSec: 3.42,
@@ -89,7 +89,7 @@ const CALLOUTS: CalloutDef[] = [
   },
   {
     id: "wash_pump",
-    label: "BƠM CẤP",
+    label: "FEED PUMP",
     sublabel: "CIRCULATION PUMP",
     color: "#2979B5",
     startSec: 3.38,
@@ -99,7 +99,7 @@ const CALLOUTS: CalloutDef[] = [
   },
   {
     id: "sump_filter",
-    label: "LỌC HỒI",
+    label: "RETURN FILTER",
     sublabel: "SUMP FILTER LOOP",
     color: "#0D9488",
     startSec: 6.95,
@@ -162,7 +162,7 @@ export const CutawayShort: React.FC<CutawayShortProps> = ({
         )}
       </AbsoluteFill>
 
-      {/* LAYER 2: Causal Yellow Flow Arrows with Dark Outlines (Hạt Đậu Tri Thức signature) */}
+      {/* LAYER 2: Causal Yellow Flow Arrows with Dark Outlines (Hat Dau Tri Thuc signature) */}
       <svg
         width={1080}
         height={1920}
@@ -253,7 +253,7 @@ export const CutawayShort: React.FC<CutawayShortProps> = ({
         ) : null}
       </svg>
 
-      {/* LAYER 3: 2D Floating Technical Callout Pills ("TỰ QUAY", "BƠM CẤP", "LỌC HỒI") */}
+      {/* LAYER 3: 2D Floating Technical Callout Pills ("SPRAY ARM", "FEED PUMP", "RETURN FILTER") */}
       {CALLOUTS.map((c) => {
         if (timeSec < c.startSec || timeSec > c.endSec) return null;
         const localFrame = Math.max(0, Math.round((timeSec - c.startSec) * fps));
@@ -367,7 +367,7 @@ export const CutawayShort: React.FC<CutawayShortProps> = ({
         );
       })}
 
-      {/* LAYER 4: Top-Center White-With-Black-Outline Phrase Subtitles (y ≈ 13%, Hạt Đậu Tri Thức style) */}
+      {/* LAYER 4: Top-Center White-With-Black-Outline Phrase Subtitles (y ≈ 13%, Hat Dau Tri Thuc style) */}
       <div
         style={{
           position: "absolute",

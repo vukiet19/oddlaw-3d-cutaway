@@ -2,7 +2,7 @@
 
 A local, YAML-driven engine for animated 3D cutaways and mechanism explainers. Define the scene once, choose **Three.js + Remotion** or **Blender EEVEE + Freestyle** per shot, and export a narrated MP4, thumbnail, and review package from a single recipe.
 
-**Current version · [v1.2.0](CHANGELOG.md)** · [Windows setup](docs/INSTALL.md) · [YAML authoring in Vietnamese](docs/YAML_AUTHORING_VI.md) · [Render gallery](showcase/README.md)
+**Current version · [v1.2.0](CHANGELOG.md)** · [Windows setup](docs/INSTALL.md) · [YAML authoring](docs/YAML_AUTHORING.md) · [Render gallery](showcase/README.md)
 
 [![Nine frames from the butterfly valve demo, showing the disc close, turn, and let water pass on either side](showcase/v1.2/butterfly-valve/qa_contact.jpg)](showcase/README.md)
 

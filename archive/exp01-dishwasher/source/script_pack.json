@@ -36,7 +36,7 @@
       "chapter_label": "02 · Pump & Spray",
       "spoken_text": "A bottom pump pushes water through pipes to spin the spray arm.",
       "display_latex": "",
-      "visual_cue": "White tracer dots race from pump through supply pipe into spinning spray arm; cyan jets hit plates and TỰ QUAY badge appears.",
+      "visual_cue": "White tracer dots race from pump through supply pipe into spinning spray arm; cyan jets hit plates and SPRAY ARM badge appears.",
       "sfx": "pop"
     },
     {
@@ -44,7 +44,7 @@
       "chapter_label": "03 · Filter Loop",
       "spoken_text": "Droplets fall through the bottom filter and loop right back again.",
       "display_latex": "",
-      "visual_cue": "Droplets rain down through sump filter with yellow downward arrows and LỌC HỒI badge, returning into the pump intake.",
+      "visual_cue": "Droplets rain down through sump filter with yellow downward arrows and RETURN FILTER badge, returning into the pump intake.",
       "sfx": "chime"
     }
   ]

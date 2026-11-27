@@ -8,4 +8,4 @@
 
 A bundle cache avoids repeated compilation of the JavaScript renderer. The optional shot cache stores lossless 3D frames and keys them by scene, assets, renderer and runtime. A callout text or title edit can reuse those frames. Changing narration can change the shot length, which invalidates affected frame caches.
 
-[YAML authoring](YAML_AUTHORING_VI.md) · [Verification and benchmarks](../verification/README.md)
+[YAML authoring](YAML_AUTHORING.md) · [Verification and benchmarks](../verification/README.md)

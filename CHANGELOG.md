@@ -26,7 +26,7 @@
 - Validated assets before rendering and decoded finished exports before completing each run. Added a manifest with hashes, tool versions, and shot timings.
 - Shipped a portrait butterfly valve and a landscape pipe elbow with their models and recipes.
 
-[YAML authoring guide](docs/YAML_AUTHORING_VI.md) · [Acceptance report](verification/ACCEPTANCE.md) · [Pipe elbow video](showcase/v1.0/elbow-section/final.mp4)
+[YAML authoring guide](docs/YAML_AUTHORING.md) · [Acceptance report](verification/ACCEPTANCE.md) · [Pipe elbow video](showcase/v1.0/elbow-section/final.mp4)
 
 ## Pre-v1 · EXP01
 

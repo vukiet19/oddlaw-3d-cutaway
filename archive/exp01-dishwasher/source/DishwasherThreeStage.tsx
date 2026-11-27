@@ -123,7 +123,7 @@ function addOutlinedMesh(
   mesh.receiveShadow = options.receiveShadow ?? true;
   group.add(mesh);
 
-  // Backface silhouette outline for curved surfaces (Hạt Đậu Tri Thức toon contour)
+  // Backface silhouette outline for curved surfaces (Hat Dau Tri Thuc toon contour)
   const outlineScale = options.outlineScale ?? (opacity >= 0.85 ? 1.022 : 0);
   if (outlineScale > 1.0) {
     const hullMat = new THREE.MeshBasicMaterial({
@@ -199,7 +199,7 @@ function buildDishwasherScene(canvas: HTMLCanvasElement): SceneBundle {
 
   const camera = new THREE.PerspectiveCamera(36, WIDTH / HEIGHT, 0.1, 100);
 
-  // Soft warm illustration lighting (flat-to-soft cel look like Hạt Đậu Tri Thức)
+  // Soft warm illustration lighting (flat-to-soft cel look like Hat Dau Tri Thuc)
   const hemi = new THREE.HemisphereLight("#FFFDF7", "#9E8C76", 1.55);
   hemi.position.set(0, 8, 4);
   scene.add(hemi);

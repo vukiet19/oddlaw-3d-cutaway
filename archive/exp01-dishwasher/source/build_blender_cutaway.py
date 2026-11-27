@@ -224,7 +224,7 @@ def main() -> None:
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "None"
 
-    # Enable Freestyle Technical Black Line Art (Hạt Đậu Tri Thức cutaway border style)
+    # Enable Freestyle Technical Black Line Art (Hat Dau Tri Thuc cutaway border style)
     scene.render.use_freestyle = True
     scene.render.line_thickness_mode = "ABSOLUTE"
     scene.render.line_thickness = 2.3
@@ -265,7 +265,7 @@ def main() -> None:
     scene.collection.objects.link(fill_obj)
     fill_obj.rotation_euler = (math.radians(65), math.radians(35), math.radians(-30))
 
-    # Materials matching Hạt Đậu Tri Thức palette
+    # Materials matching Hat Dau Tri Thuc palette
     mat_wall = make_mat("WallCream", "#E6DEC8", roughness=0.92)
     mat_grid = make_mat("TileGrid", "#C5BBA4", roughness=0.9)
     mat_wood = make_mat("FloorWood", "#8E6D52", roughness=0.85)
