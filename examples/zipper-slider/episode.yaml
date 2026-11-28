@@ -1,0 +1,328 @@
+# Y is up off the workbench. +Z heads toward the collar.
+# The macro camera sits in the slider's frame of reference. Its two tape rows
+# move past it at a shared pitch with a half-pitch stagger. Dimensions are meters.
+extends: ../../library/presets/unified-short.yaml
+captions: auto-en
+episode:
+  id: zipper-slider
+  title: The Hidden Fork Inside a Zipper
+  language: en-US
+  brief: >-
+    Move from a canvas jacket on a sewing bench to a cutaway of its slider.
+    Follow a marked tooth through engagement and back through separation.
+references:
+  - id: zipper-mechanism
+    file: references/mechanism.md
+    note: Molded elements, fork-shaped guide, stagger, and the fixed-slider reference frame.
+assets:
+  sewing-table: assets/sewing-table.glb
+  jacket: assets/jacket.glb
+  far-elements: assets/outer-teeth.glb
+  tooth-left: assets/tooth-left.glb
+  tooth-right: assets/tooth-right.glb
+  tooth-tracer: assets/tooth-tracer.glb
+  slider-base: assets/slider-base.glb
+  slider-cover: assets/slider-cover.glb
+  slider-pull: assets/pull-tab.glb
+  zip-click: assets/tick.wav
+  lid-whoosh: assets/whoosh.wav
+  joined-click: assets/chime.wav
+scene:
+  # Oak work surface #8A6046, raised daylight window #AECBD1, paper
+  # highlights #EAE0C9, clay thread #AE634B, canvas #315863, dark seams
+  # #234550, zinc housing #9CA8A6, copper-toned guide wedge #D9AA74.
+  # The set includes draped sleeves, cuffs, pockets, swatches, two thread
+  # spools and a brass sewing gauge. The same set remains behind the macro.
+  background: "#CFC6B4"
+  camera:
+    projection: perspective
+    position: [0.34, 0.95, 0.70]
+    target: [0, 0.020, -0.027]
+    fov_y: 45
+  materials:
+    guide-mark: {color: "#A5F6F5", roughness: 0.48}
+  objects:
+    - {id: room, kind: glb, asset: sewing-table}
+    - {id: coat, kind: glb, asset: jacket}
+    - {id: distant-teeth, kind: glb, asset: far-elements}
+    - {id: slider, kind: glb, asset: slider-base}
+    - {id: removable-lid, kind: group}
+    - {id: lid, kind: glb, parent: removable-lid, asset: slider-cover}
+    - {id: pull, kind: glb, parent: removable-lid, asset: slider-pull}
+    - id: left-guide-mark
+      kind: arrow
+      material: guide-mark
+      visible: false
+      radius: 0.00072
+      head_length: 0.0044
+      head_radius: 0.0022
+      curve: catmull-rom
+      points: [[-0.0235, 0.034, 0.046], [-0.0195, 0.034, 0.025], [-0.0160, 0.034, 0.012], [-0.0095, 0.034, -0.006], [-0.0050, 0.034, -0.022]]
+    - id: right-guide-mark
+      kind: arrow
+      material: guide-mark
+      visible: false
+      radius: 0.00072
+      head_length: 0.0044
+      head_radius: 0.0022
+      curve: catmull-rom
+      points: [[0.0235, 0.034, 0.046], [0.0195, 0.034, 0.025], [0.0160, 0.034, 0.012], [0.0095, 0.034, -0.006], [0.0050, 0.034, -0.022]]
+    # Locally moving molded elements. The right row is offset by 5.4 mm
+    # along Z so the heads alternate through the center of the seam.
+    - {id: left-tooth-01, kind: glb, asset: tooth-left, position: [-0.013, 0.028, -0.1404]}
+    - {id: left-tooth-02, kind: glb, asset: tooth-left, position: [-0.013, 0.028, -0.1296]}
+    - {id: left-tooth-03, kind: glb, asset: tooth-left, position: [-0.013, 0.028, -0.1188]}
+    - {id: left-tooth-04, kind: glb, asset: tooth-left, position: [-0.013, 0.028, -0.108]}
+    - {id: left-tooth-05, kind: glb, asset: tooth-left, position: [-0.013, 0.028, -0.0972]}
+    - {id: left-tooth-06, kind: glb, asset: tooth-left, position: [-0.013, 0.028, -0.0864]}
+    - {id: left-tooth-07, kind: glb, asset: tooth-left, position: [-0.013, 0.028, -0.0756]}
+    - {id: left-tooth-08, kind: glb, asset: tooth-left, position: [-0.013, 0.028, -0.0648]}
+    - {id: left-tooth-09, kind: glb, asset: tooth-left, position: [-0.013, 0.028, -0.054]}
+    - {id: left-tooth-10, kind: glb, asset: tooth-left, position: [-0.013, 0.028, -0.0432]}
+    - {id: left-tooth-11, kind: glb, asset: tooth-left, position: [-0.013, 0.028, -0.0324]}
+    - {id: left-tooth-12, kind: glb, asset: tooth-left, position: [-0.013, 0.028, -0.0216]}
+    - {id: left-tooth-13, kind: glb, asset: tooth-left, position: [-0.015388, 0.028, -0.0108]}
+    - {id: left-tooth-14, kind: glb, asset: tooth-left, position: [-0.021264, 0.028, 0]}
+    - {id: left-tooth-15, kind: glb, asset: tooth-left, position: [-0.027686, 0.028, 0.0108]}
+    - {id: left-tooth-16, kind: glb, asset: tooth-tracer, position: [-0.031704, 0.028, 0.0216]}
+    - {id: left-tooth-17, kind: glb, asset: tooth-left, position: [-0.032, 0.028, 0.0324]}
+    - {id: left-tooth-18, kind: glb, asset: tooth-left, position: [-0.032, 0.028, 0.0432]}
+    - {id: left-tooth-19, kind: glb, asset: tooth-left, position: [-0.032, 0.028, 0.054]}
+    - {id: left-tooth-20, kind: glb, asset: tooth-left, position: [-0.032, 0.028, 0.0648]}
+    - {id: left-tooth-21, kind: glb, asset: tooth-left, position: [-0.032, 0.028, 0.0756]}
+    - {id: left-tooth-22, kind: glb, asset: tooth-left, position: [-0.032, 0.028, 0.0864]}
+    - {id: left-tooth-23, kind: glb, asset: tooth-left, position: [-0.032, 0.028, 0.0972]}
+    - {id: left-tooth-24, kind: glb, asset: tooth-left, position: [-0.032, 0.028, 0.108]}
+    - {id: left-tooth-25, kind: glb, asset: tooth-left, position: [-0.032, 0.028, 0.1188]}
+    - {id: left-tooth-26, kind: glb, asset: tooth-left, position: [-0.032, 0.028, 0.1296]}
+    - {id: left-tooth-27, kind: glb, asset: tooth-left, position: [-0.032, 0.028, 0.1404]}
+    - {id: right-tooth-01, kind: glb, asset: tooth-right, position: [0.013, 0.028, -0.135]}
+    - {id: right-tooth-02, kind: glb, asset: tooth-right, position: [0.013, 0.028, -0.1242]}
+    - {id: right-tooth-03, kind: glb, asset: tooth-right, position: [0.013, 0.028, -0.1134]}
+    - {id: right-tooth-04, kind: glb, asset: tooth-right, position: [0.013, 0.028, -0.1026]}
+    - {id: right-tooth-05, kind: glb, asset: tooth-right, position: [0.013, 0.028, -0.0918]}
+    - {id: right-tooth-06, kind: glb, asset: tooth-right, position: [0.013, 0.028, -0.081]}
+    - {id: right-tooth-07, kind: glb, asset: tooth-right, position: [0.013, 0.028, -0.0702]}
+    - {id: right-tooth-08, kind: glb, asset: tooth-right, position: [0.013, 0.028, -0.0594]}
+    - {id: right-tooth-09, kind: glb, asset: tooth-right, position: [0.013, 0.028, -0.0486]}
+    - {id: right-tooth-10, kind: glb, asset: tooth-right, position: [0.013, 0.028, -0.0378]}
+    - {id: right-tooth-11, kind: glb, asset: tooth-right, position: [0.013, 0.028, -0.027]}
+    - {id: right-tooth-12, kind: glb, asset: tooth-right, position: [0.013577, 0.028, -0.0162]}
+    - {id: right-tooth-13, kind: glb, asset: tooth-right, position: [0.018073, 0.028, -0.0054]}
+    - {id: right-tooth-14, kind: glb, asset: tooth-right, position: [0.024591, 0.028, 0.0054]}
+    - {id: right-tooth-15, kind: glb, asset: tooth-right, position: [0.03018, 0.028, 0.0162]}
+    - {id: right-tooth-16, kind: glb, asset: tooth-right, position: [0.032, 0.028, 0.027]}
+    - {id: right-tooth-17, kind: glb, asset: tooth-right, position: [0.032, 0.028, 0.0378]}
+    - {id: right-tooth-18, kind: glb, asset: tooth-right, position: [0.032, 0.028, 0.0486]}
+    - {id: right-tooth-19, kind: glb, asset: tooth-right, position: [0.032, 0.028, 0.0594]}
+    - {id: right-tooth-20, kind: glb, asset: tooth-right, position: [0.032, 0.028, 0.0702]}
+    - {id: right-tooth-21, kind: glb, asset: tooth-right, position: [0.032, 0.028, 0.081]}
+    - {id: right-tooth-22, kind: glb, asset: tooth-right, position: [0.032, 0.028, 0.0918]}
+    - {id: right-tooth-23, kind: glb, asset: tooth-right, position: [0.032, 0.028, 0.1026]}
+    - {id: right-tooth-24, kind: glb, asset: tooth-right, position: [0.032, 0.028, 0.1134]}
+    - {id: right-tooth-25, kind: glb, asset: tooth-right, position: [0.032, 0.028, 0.1242]}
+    - {id: right-tooth-26, kind: glb, asset: tooth-right, position: [0.032, 0.028, 0.135]}
+    - {id: right-tooth-27, kind: glb, asset: tooth-right, position: [0.032, 0.028, 0.1458]}
+shots:
+  - id: jacket-on-the-bench
+    frames: auto
+    min_frames: 116
+    tail_frames: 17
+    label: Two edges, one seam
+    spoken: Two loose edges become one seam. A tiny fork inside this slider makes it happen.
+    camera: {end_position: [0.236, 0.664, 0.491], end_target: [-0.009, 0.025, -0.006], easing: ease-in-out}
+    reference_ids: [zipper-mechanism]
+
+  - id: inspect-the-slider
+    frames: auto
+    min_frames: 183
+    tail_frames: 20
+    label: Look inside the slider
+    spoken: Here is the zipper on a canvas jacket. Move in close and look at the space under the pull tab.
+    camera: {end_position: [0.061, 0.218, 0.151], end_target: [0, 0.025, 0.005], end_fov_y: 42, easing: ease-in-out}
+    reference_ids: [zipper-mechanism]
+
+  - id: lift-the-cover
+    frames: auto
+    min_frames: 218
+    tail_frames: 23
+    label: Two channels meet
+    spoken: The cover lifts away. Two guide channels funnel the tooth rows toward the narrow end, one from each side.
+    callouts:
+      - {text: Divider, target: [0, 0.036, 0.022], box_at: [0.24, 0.34]}
+    overrides:
+      removable-lid:
+        motion: {end_position: [0.051, 0.074, -0.012], end_rotation: [0, 0, -11], easing: ease-in-out}
+      left-guide-mark: {visible: true}
+      right-guide-mark: {visible: true}
+    reference_ids: [zipper-mechanism]
+
+  - id: guide-the-teeth-together
+    frames: auto
+    min_frames: 242
+    tail_frames: 24
+    label: Track one tooth
+    spoken: Follow the blue tooth. Each tooth stays rigid as the rows move inward. The staggered heads settle between each other.
+    camera: {end_position: [0.025, 0.192, 0.105], end_target: [0, 0.029, 0.003], end_fov_y: 43}
+    callouts:
+      - {text: Tracked tooth, target: left-tooth-16, offset: [0.007, 0.004, 0], box_at: [0.70, 0.37]}
+    overrides:
+      removable-lid: {visible: false}
+      distant-teeth: {visible: false}
+      left-guide-mark: {visible: false}
+      right-guide-mark: {visible: false}
+      left-tooth-01: {motion: {path: [[-0.013, 0.028, -0.1404], [-0.013, 0.028, -0.1494], [-0.013, 0.028, -0.1584], [-0.013, 0.028, -0.1674], [-0.013, 0.028, -0.1764], [-0.013, 0.028, -0.1854], [-0.013, 0.028, -0.1944]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-02: {motion: {path: [[-0.013, 0.028, -0.1296], [-0.013, 0.028, -0.1386], [-0.013, 0.028, -0.1476], [-0.013, 0.028, -0.1566], [-0.013, 0.028, -0.1656], [-0.013, 0.028, -0.1746], [-0.013, 0.028, -0.1836]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-03: {motion: {path: [[-0.013, 0.028, -0.1188], [-0.013, 0.028, -0.1278], [-0.013, 0.028, -0.1368], [-0.013, 0.028, -0.1458], [-0.013, 0.028, -0.1548], [-0.013, 0.028, -0.1638], [-0.013, 0.028, -0.1728]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-04: {motion: {path: [[-0.013, 0.028, -0.108], [-0.013, 0.028, -0.117], [-0.013, 0.028, -0.126], [-0.013, 0.028, -0.135], [-0.013, 0.028, -0.144], [-0.013, 0.028, -0.153], [-0.013, 0.028, -0.162]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-05: {motion: {path: [[-0.013, 0.028, -0.0972], [-0.013, 0.028, -0.1062], [-0.013, 0.028, -0.1152], [-0.013, 0.028, -0.1242], [-0.013, 0.028, -0.1332], [-0.013, 0.028, -0.1422], [-0.013, 0.028, -0.1512]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-06: {motion: {path: [[-0.013, 0.028, -0.0864], [-0.013, 0.028, -0.0954], [-0.013, 0.028, -0.1044], [-0.013, 0.028, -0.1134], [-0.013, 0.028, -0.1224], [-0.013, 0.028, -0.1314], [-0.013, 0.028, -0.1404]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-07: {motion: {path: [[-0.013, 0.028, -0.0756], [-0.013, 0.028, -0.0846], [-0.013, 0.028, -0.0936], [-0.013, 0.028, -0.1026], [-0.013, 0.028, -0.1116], [-0.013, 0.028, -0.1206], [-0.013, 0.028, -0.1296]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-08: {motion: {path: [[-0.013, 0.028, -0.0648], [-0.013, 0.028, -0.0738], [-0.013, 0.028, -0.0828], [-0.013, 0.028, -0.0918], [-0.013, 0.028, -0.1008], [-0.013, 0.028, -0.1098], [-0.013, 0.028, -0.1188]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-09: {motion: {path: [[-0.013, 0.028, -0.054], [-0.013, 0.028, -0.063], [-0.013, 0.028, -0.072], [-0.013, 0.028, -0.081], [-0.013, 0.028, -0.09], [-0.013, 0.028, -0.099], [-0.013, 0.028, -0.108]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-10: {motion: {path: [[-0.013, 0.028, -0.0432], [-0.013, 0.028, -0.0522], [-0.013, 0.028, -0.0612], [-0.013, 0.028, -0.0702], [-0.013, 0.028, -0.0792], [-0.013, 0.028, -0.0882], [-0.013, 0.028, -0.0972]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-11: {motion: {path: [[-0.013, 0.028, -0.0324], [-0.013, 0.028, -0.0414], [-0.013, 0.028, -0.0504], [-0.013, 0.028, -0.0594], [-0.013, 0.028, -0.0684], [-0.013, 0.028, -0.0774], [-0.013, 0.028, -0.0864]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-12: {motion: {path: [[-0.013, 0.028, -0.0216], [-0.013, 0.028, -0.0306], [-0.013, 0.028, -0.0396], [-0.013, 0.028, -0.0486], [-0.013, 0.028, -0.0576], [-0.013, 0.028, -0.0666], [-0.013, 0.028, -0.0756]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-13: {motion: {path: [[-0.015388, 0.028, -0.0108], [-0.013038, 0.028, -0.0198], [-0.013, 0.028, -0.0288], [-0.013, 0.028, -0.0378], [-0.013, 0.028, -0.0468], [-0.013, 0.028, -0.0558], [-0.013, 0.028, -0.0648]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-14: {motion: {path: [[-0.021264, 0.028, 0], [-0.016204, 0.028, -0.009], [-0.013232, 0.028, -0.018], [-0.013, 0.028, -0.027], [-0.013, 0.028, -0.036], [-0.013, 0.028, -0.045], [-0.013, 0.028, -0.054]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-15: {motion: {path: [[-0.027686, 0.028, 0.0108], [-0.022376, 0.028, 0.0018], [-0.017104, 0.028, -0.0072], [-0.013577, 0.028, -0.0162], [-0.013, 0.028, -0.0252], [-0.013, 0.028, -0.0342], [-0.013, 0.028, -0.0432]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-16: {motion: {path: [[-0.031704, 0.028, 0.0216], [-0.028602, 0.028, 0.0126], [-0.02349, 0.028, 0.0036], [-0.018073, 0.028, -0.0054], [-0.014061, 0.028, -0.0144], [-0.013, 0.028, -0.0234], [-0.013, 0.028, -0.0324]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-17: {motion: {path: [[-0.032, 0.028, 0.0324], [-0.031933, 0.028, 0.0234], [-0.029438, 0.028, 0.0144], [-0.024591, 0.028, 0.0054], [-0.019099, 0.028, -0.0036], [-0.014669, 0.028, -0.0126], [-0.013, 0.028, -0.0216]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-18: {motion: {path: [[-0.032, 0.028, 0.0432], [-0.032, 0.028, 0.0342], [-0.032, 0.028, 0.0252], [-0.03018, 0.028, 0.0162], [-0.025667, 0.028, 0.0072], [-0.020167, 0.028, -0.0018], [-0.015388, 0.028, -0.0108]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-19: {motion: {path: [[-0.032, 0.028, 0.054], [-0.032, 0.028, 0.045], [-0.032, 0.028, 0.036], [-0.032, 0.028, 0.027], [-0.030814, 0.028, 0.018], [-0.026703, 0.028, 0.009], [-0.021264, 0.028, 0]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-20: {motion: {path: [[-0.032, 0.028, 0.0648], [-0.032, 0.028, 0.0558], [-0.032, 0.028, 0.0468], [-0.032, 0.028, 0.0378], [-0.032, 0.028, 0.0288], [-0.031327, 0.028, 0.0198], [-0.027686, 0.028, 0.0108]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-21: {motion: {path: [[-0.032, 0.028, 0.0756], [-0.032, 0.028, 0.0666], [-0.032, 0.028, 0.0576], [-0.032, 0.028, 0.0486], [-0.032, 0.028, 0.0396], [-0.032, 0.028, 0.0306], [-0.031704, 0.028, 0.0216]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-22: {motion: {path: [[-0.032, 0.028, 0.0864], [-0.032, 0.028, 0.0774], [-0.032, 0.028, 0.0684], [-0.032, 0.028, 0.0594], [-0.032, 0.028, 0.0504], [-0.032, 0.028, 0.0414], [-0.032, 0.028, 0.0324]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-23: {motion: {path: [[-0.032, 0.028, 0.0972], [-0.032, 0.028, 0.0882], [-0.032, 0.028, 0.0792], [-0.032, 0.028, 0.0702], [-0.032, 0.028, 0.0612], [-0.032, 0.028, 0.0522], [-0.032, 0.028, 0.0432]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-24: {motion: {path: [[-0.032, 0.028, 0.108], [-0.032, 0.028, 0.099], [-0.032, 0.028, 0.09], [-0.032, 0.028, 0.081], [-0.032, 0.028, 0.072], [-0.032, 0.028, 0.063], [-0.032, 0.028, 0.054]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-25: {motion: {path: [[-0.032, 0.028, 0.1188], [-0.032, 0.028, 0.1098], [-0.032, 0.028, 0.1008], [-0.032, 0.028, 0.0918], [-0.032, 0.028, 0.0828], [-0.032, 0.028, 0.0738], [-0.032, 0.028, 0.0648]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-26: {motion: {path: [[-0.032, 0.028, 0.1296], [-0.032, 0.028, 0.1206], [-0.032, 0.028, 0.1116], [-0.032, 0.028, 0.1026], [-0.032, 0.028, 0.0936], [-0.032, 0.028, 0.0846], [-0.032, 0.028, 0.0756]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-27: {motion: {path: [[-0.032, 0.028, 0.1404], [-0.032, 0.028, 0.1314], [-0.032, 0.028, 0.1224], [-0.032, 0.028, 0.1134], [-0.032, 0.028, 0.1044], [-0.032, 0.028, 0.0954], [-0.032, 0.028, 0.0864]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-01: {motion: {path: [[0.013, 0.028, -0.135], [0.013, 0.028, -0.144], [0.013, 0.028, -0.153], [0.013, 0.028, -0.162], [0.013, 0.028, -0.171], [0.013, 0.028, -0.18], [0.013, 0.028, -0.189]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-02: {motion: {path: [[0.013, 0.028, -0.1242], [0.013, 0.028, -0.1332], [0.013, 0.028, -0.1422], [0.013, 0.028, -0.1512], [0.013, 0.028, -0.1602], [0.013, 0.028, -0.1692], [0.013, 0.028, -0.1782]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-03: {motion: {path: [[0.013, 0.028, -0.1134], [0.013, 0.028, -0.1224], [0.013, 0.028, -0.1314], [0.013, 0.028, -0.1404], [0.013, 0.028, -0.1494], [0.013, 0.028, -0.1584], [0.013, 0.028, -0.1674]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-04: {motion: {path: [[0.013, 0.028, -0.1026], [0.013, 0.028, -0.1116], [0.013, 0.028, -0.1206], [0.013, 0.028, -0.1296], [0.013, 0.028, -0.1386], [0.013, 0.028, -0.1476], [0.013, 0.028, -0.1566]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-05: {motion: {path: [[0.013, 0.028, -0.0918], [0.013, 0.028, -0.1008], [0.013, 0.028, -0.1098], [0.013, 0.028, -0.1188], [0.013, 0.028, -0.1278], [0.013, 0.028, -0.1368], [0.013, 0.028, -0.1458]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-06: {motion: {path: [[0.013, 0.028, -0.081], [0.013, 0.028, -0.09], [0.013, 0.028, -0.099], [0.013, 0.028, -0.108], [0.013, 0.028, -0.117], [0.013, 0.028, -0.126], [0.013, 0.028, -0.135]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-07: {motion: {path: [[0.013, 0.028, -0.0702], [0.013, 0.028, -0.0792], [0.013, 0.028, -0.0882], [0.013, 0.028, -0.0972], [0.013, 0.028, -0.1062], [0.013, 0.028, -0.1152], [0.013, 0.028, -0.1242]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-08: {motion: {path: [[0.013, 0.028, -0.0594], [0.013, 0.028, -0.0684], [0.013, 0.028, -0.0774], [0.013, 0.028, -0.0864], [0.013, 0.028, -0.0954], [0.013, 0.028, -0.1044], [0.013, 0.028, -0.1134]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-09: {motion: {path: [[0.013, 0.028, -0.0486], [0.013, 0.028, -0.0576], [0.013, 0.028, -0.0666], [0.013, 0.028, -0.0756], [0.013, 0.028, -0.0846], [0.013, 0.028, -0.0936], [0.013, 0.028, -0.1026]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-10: {motion: {path: [[0.013, 0.028, -0.0378], [0.013, 0.028, -0.0468], [0.013, 0.028, -0.0558], [0.013, 0.028, -0.0648], [0.013, 0.028, -0.0738], [0.013, 0.028, -0.0828], [0.013, 0.028, -0.0918]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-11: {motion: {path: [[0.013, 0.028, -0.027], [0.013, 0.028, -0.036], [0.013, 0.028, -0.045], [0.013, 0.028, -0.054], [0.013, 0.028, -0.063], [0.013, 0.028, -0.072], [0.013, 0.028, -0.081]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-12: {motion: {path: [[0.013577, 0.028, -0.0162], [0.013, 0.028, -0.0252], [0.013, 0.028, -0.0342], [0.013, 0.028, -0.0432], [0.013, 0.028, -0.0522], [0.013, 0.028, -0.0612], [0.013, 0.028, -0.0702]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-13: {motion: {path: [[0.018073, 0.028, -0.0054], [0.014061, 0.028, -0.0144], [0.013, 0.028, -0.0234], [0.013, 0.028, -0.0324], [0.013, 0.028, -0.0414], [0.013, 0.028, -0.0504], [0.013, 0.028, -0.0594]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-14: {motion: {path: [[0.024591, 0.028, 0.0054], [0.019099, 0.028, -0.0036], [0.014669, 0.028, -0.0126], [0.013, 0.028, -0.0216], [0.013, 0.028, -0.0306], [0.013, 0.028, -0.0396], [0.013, 0.028, -0.0486]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-15: {motion: {path: [[0.03018, 0.028, 0.0162], [0.025667, 0.028, 0.0072], [0.020167, 0.028, -0.0018], [0.015388, 0.028, -0.0108], [0.013038, 0.028, -0.0198], [0.013, 0.028, -0.0288], [0.013, 0.028, -0.0378]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-16: {motion: {path: [[0.032, 0.028, 0.027], [0.030814, 0.028, 0.018], [0.026703, 0.028, 0.009], [0.021264, 0.028, 0], [0.016204, 0.028, -0.009], [0.013232, 0.028, -0.018], [0.013, 0.028, -0.027]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-17: {motion: {path: [[0.032, 0.028, 0.0378], [0.032, 0.028, 0.0288], [0.031327, 0.028, 0.0198], [0.027686, 0.028, 0.0108], [0.022376, 0.028, 0.0018], [0.017104, 0.028, -0.0072], [0.013577, 0.028, -0.0162]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-18: {motion: {path: [[0.032, 0.028, 0.0486], [0.032, 0.028, 0.0396], [0.032, 0.028, 0.0306], [0.031704, 0.028, 0.0216], [0.028602, 0.028, 0.0126], [0.02349, 0.028, 0.0036], [0.018073, 0.028, -0.0054]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-19: {motion: {path: [[0.032, 0.028, 0.0594], [0.032, 0.028, 0.0504], [0.032, 0.028, 0.0414], [0.032, 0.028, 0.0324], [0.031933, 0.028, 0.0234], [0.029438, 0.028, 0.0144], [0.024591, 0.028, 0.0054]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-20: {motion: {path: [[0.032, 0.028, 0.0702], [0.032, 0.028, 0.0612], [0.032, 0.028, 0.0522], [0.032, 0.028, 0.0432], [0.032, 0.028, 0.0342], [0.032, 0.028, 0.0252], [0.03018, 0.028, 0.0162]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-21: {motion: {path: [[0.032, 0.028, 0.081], [0.032, 0.028, 0.072], [0.032, 0.028, 0.063], [0.032, 0.028, 0.054], [0.032, 0.028, 0.045], [0.032, 0.028, 0.036], [0.032, 0.028, 0.027]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-22: {motion: {path: [[0.032, 0.028, 0.0918], [0.032, 0.028, 0.0828], [0.032, 0.028, 0.0738], [0.032, 0.028, 0.0648], [0.032, 0.028, 0.0558], [0.032, 0.028, 0.0468], [0.032, 0.028, 0.0378]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-23: {motion: {path: [[0.032, 0.028, 0.1026], [0.032, 0.028, 0.0936], [0.032, 0.028, 0.0846], [0.032, 0.028, 0.0756], [0.032, 0.028, 0.0666], [0.032, 0.028, 0.0576], [0.032, 0.028, 0.0486]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-24: {motion: {path: [[0.032, 0.028, 0.1134], [0.032, 0.028, 0.1044], [0.032, 0.028, 0.0954], [0.032, 0.028, 0.0864], [0.032, 0.028, 0.0774], [0.032, 0.028, 0.0684], [0.032, 0.028, 0.0594]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-25: {motion: {path: [[0.032, 0.028, 0.1242], [0.032, 0.028, 0.1152], [0.032, 0.028, 0.1062], [0.032, 0.028, 0.0972], [0.032, 0.028, 0.0882], [0.032, 0.028, 0.0792], [0.032, 0.028, 0.0702]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-26: {motion: {path: [[0.032, 0.028, 0.135], [0.032, 0.028, 0.126], [0.032, 0.028, 0.117], [0.032, 0.028, 0.108], [0.032, 0.028, 0.099], [0.032, 0.028, 0.09], [0.032, 0.028, 0.081]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-27: {motion: {path: [[0.032, 0.028, 0.1458], [0.032, 0.028, 0.1368], [0.032, 0.028, 0.1278], [0.032, 0.028, 0.1188], [0.032, 0.028, 0.1098], [0.032, 0.028, 0.1008], [0.032, 0.028, 0.0918]], curve: catmull-rom, easing: ease-in-out}}
+    reference_ids: [zipper-mechanism]
+
+  - id: show-the-joined-seam
+    frames: auto
+    min_frames: 177
+    tail_frames: 25
+    label: Staggered teeth interlock
+    spoken: At the narrow end, the heads alternate along one seam. The channels brought the rows into that position.
+    callouts:
+      - {text: Joined seam, target: [0, 0.029, -0.043], box_at: [0.27, 0.37]}
+    reference_ids: [zipper-mechanism]
+
+  - id: reverse-through-the-fork
+    frames: auto
+    min_frames: 260
+    tail_frames: 31
+    label: Same slider, reverse direction
+    spoken: Now reverse the motion. The divider guides the two rows apart through separate channels. The same tooth comes out unchanged.
+    callouts:
+      - {text: Same tooth, target: left-tooth-16, offset: [0.007, 0.004, 0], box_at: [0.70, 0.37]}
+    overrides:
+      left-tooth-01: {motion: {path: [[-0.013, 0.028, -0.1944], [-0.013, 0.028, -0.1854], [-0.013, 0.028, -0.1764], [-0.013, 0.028, -0.1674], [-0.013, 0.028, -0.1584], [-0.013, 0.028, -0.1494], [-0.013, 0.028, -0.1404]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-02: {motion: {path: [[-0.013, 0.028, -0.1836], [-0.013, 0.028, -0.1746], [-0.013, 0.028, -0.1656], [-0.013, 0.028, -0.1566], [-0.013, 0.028, -0.1476], [-0.013, 0.028, -0.1386], [-0.013, 0.028, -0.1296]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-03: {motion: {path: [[-0.013, 0.028, -0.1728], [-0.013, 0.028, -0.1638], [-0.013, 0.028, -0.1548], [-0.013, 0.028, -0.1458], [-0.013, 0.028, -0.1368], [-0.013, 0.028, -0.1278], [-0.013, 0.028, -0.1188]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-04: {motion: {path: [[-0.013, 0.028, -0.162], [-0.013, 0.028, -0.153], [-0.013, 0.028, -0.144], [-0.013, 0.028, -0.135], [-0.013, 0.028, -0.126], [-0.013, 0.028, -0.117], [-0.013, 0.028, -0.108]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-05: {motion: {path: [[-0.013, 0.028, -0.1512], [-0.013, 0.028, -0.1422], [-0.013, 0.028, -0.1332], [-0.013, 0.028, -0.1242], [-0.013, 0.028, -0.1152], [-0.013, 0.028, -0.1062], [-0.013, 0.028, -0.0972]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-06: {motion: {path: [[-0.013, 0.028, -0.1404], [-0.013, 0.028, -0.1314], [-0.013, 0.028, -0.1224], [-0.013, 0.028, -0.1134], [-0.013, 0.028, -0.1044], [-0.013, 0.028, -0.0954], [-0.013, 0.028, -0.0864]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-07: {motion: {path: [[-0.013, 0.028, -0.1296], [-0.013, 0.028, -0.1206], [-0.013, 0.028, -0.1116], [-0.013, 0.028, -0.1026], [-0.013, 0.028, -0.0936], [-0.013, 0.028, -0.0846], [-0.013, 0.028, -0.0756]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-08: {motion: {path: [[-0.013, 0.028, -0.1188], [-0.013, 0.028, -0.1098], [-0.013, 0.028, -0.1008], [-0.013, 0.028, -0.0918], [-0.013, 0.028, -0.0828], [-0.013, 0.028, -0.0738], [-0.013, 0.028, -0.0648]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-09: {motion: {path: [[-0.013, 0.028, -0.108], [-0.013, 0.028, -0.099], [-0.013, 0.028, -0.09], [-0.013, 0.028, -0.081], [-0.013, 0.028, -0.072], [-0.013, 0.028, -0.063], [-0.013, 0.028, -0.054]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-10: {motion: {path: [[-0.013, 0.028, -0.0972], [-0.013, 0.028, -0.0882], [-0.013, 0.028, -0.0792], [-0.013, 0.028, -0.0702], [-0.013, 0.028, -0.0612], [-0.013, 0.028, -0.0522], [-0.013, 0.028, -0.0432]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-11: {motion: {path: [[-0.013, 0.028, -0.0864], [-0.013, 0.028, -0.0774], [-0.013, 0.028, -0.0684], [-0.013, 0.028, -0.0594], [-0.013, 0.028, -0.0504], [-0.013, 0.028, -0.0414], [-0.013, 0.028, -0.0324]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-12: {motion: {path: [[-0.013, 0.028, -0.0756], [-0.013, 0.028, -0.0666], [-0.013, 0.028, -0.0576], [-0.013, 0.028, -0.0486], [-0.013, 0.028, -0.0396], [-0.013, 0.028, -0.0306], [-0.013, 0.028, -0.0216]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-13: {motion: {path: [[-0.013, 0.028, -0.0648], [-0.013, 0.028, -0.0558], [-0.013, 0.028, -0.0468], [-0.013, 0.028, -0.0378], [-0.013, 0.028, -0.0288], [-0.013038, 0.028, -0.0198], [-0.015388, 0.028, -0.0108]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-14: {motion: {path: [[-0.013, 0.028, -0.054], [-0.013, 0.028, -0.045], [-0.013, 0.028, -0.036], [-0.013, 0.028, -0.027], [-0.013232, 0.028, -0.018], [-0.016204, 0.028, -0.009], [-0.021264, 0.028, 0]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-15: {motion: {path: [[-0.013, 0.028, -0.0432], [-0.013, 0.028, -0.0342], [-0.013, 0.028, -0.0252], [-0.013577, 0.028, -0.0162], [-0.017104, 0.028, -0.0072], [-0.022376, 0.028, 0.0018], [-0.027686, 0.028, 0.0108]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-16: {motion: {path: [[-0.013, 0.028, -0.0324], [-0.013, 0.028, -0.0234], [-0.014061, 0.028, -0.0144], [-0.018073, 0.028, -0.0054], [-0.02349, 0.028, 0.0036], [-0.028602, 0.028, 0.0126], [-0.031704, 0.028, 0.0216]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-17: {motion: {path: [[-0.013, 0.028, -0.0216], [-0.014669, 0.028, -0.0126], [-0.019099, 0.028, -0.0036], [-0.024591, 0.028, 0.0054], [-0.029438, 0.028, 0.0144], [-0.031933, 0.028, 0.0234], [-0.032, 0.028, 0.0324]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-18: {motion: {path: [[-0.015388, 0.028, -0.0108], [-0.020167, 0.028, -0.0018], [-0.025667, 0.028, 0.0072], [-0.03018, 0.028, 0.0162], [-0.032, 0.028, 0.0252], [-0.032, 0.028, 0.0342], [-0.032, 0.028, 0.0432]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-19: {motion: {path: [[-0.021264, 0.028, 0], [-0.026703, 0.028, 0.009], [-0.030814, 0.028, 0.018], [-0.032, 0.028, 0.027], [-0.032, 0.028, 0.036], [-0.032, 0.028, 0.045], [-0.032, 0.028, 0.054]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-20: {motion: {path: [[-0.027686, 0.028, 0.0108], [-0.031327, 0.028, 0.0198], [-0.032, 0.028, 0.0288], [-0.032, 0.028, 0.0378], [-0.032, 0.028, 0.0468], [-0.032, 0.028, 0.0558], [-0.032, 0.028, 0.0648]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-21: {motion: {path: [[-0.031704, 0.028, 0.0216], [-0.032, 0.028, 0.0306], [-0.032, 0.028, 0.0396], [-0.032, 0.028, 0.0486], [-0.032, 0.028, 0.0576], [-0.032, 0.028, 0.0666], [-0.032, 0.028, 0.0756]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-22: {motion: {path: [[-0.032, 0.028, 0.0324], [-0.032, 0.028, 0.0414], [-0.032, 0.028, 0.0504], [-0.032, 0.028, 0.0594], [-0.032, 0.028, 0.0684], [-0.032, 0.028, 0.0774], [-0.032, 0.028, 0.0864]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-23: {motion: {path: [[-0.032, 0.028, 0.0432], [-0.032, 0.028, 0.0522], [-0.032, 0.028, 0.0612], [-0.032, 0.028, 0.0702], [-0.032, 0.028, 0.0792], [-0.032, 0.028, 0.0882], [-0.032, 0.028, 0.0972]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-24: {motion: {path: [[-0.032, 0.028, 0.054], [-0.032, 0.028, 0.063], [-0.032, 0.028, 0.072], [-0.032, 0.028, 0.081], [-0.032, 0.028, 0.09], [-0.032, 0.028, 0.099], [-0.032, 0.028, 0.108]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-25: {motion: {path: [[-0.032, 0.028, 0.0648], [-0.032, 0.028, 0.0738], [-0.032, 0.028, 0.0828], [-0.032, 0.028, 0.0918], [-0.032, 0.028, 0.1008], [-0.032, 0.028, 0.1098], [-0.032, 0.028, 0.1188]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-26: {motion: {path: [[-0.032, 0.028, 0.0756], [-0.032, 0.028, 0.0846], [-0.032, 0.028, 0.0936], [-0.032, 0.028, 0.1026], [-0.032, 0.028, 0.1116], [-0.032, 0.028, 0.1206], [-0.032, 0.028, 0.1296]], curve: catmull-rom, easing: ease-in-out}}
+      left-tooth-27: {motion: {path: [[-0.032, 0.028, 0.0864], [-0.032, 0.028, 0.0954], [-0.032, 0.028, 0.1044], [-0.032, 0.028, 0.1134], [-0.032, 0.028, 0.1224], [-0.032, 0.028, 0.1314], [-0.032, 0.028, 0.1404]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-01: {motion: {path: [[0.013, 0.028, -0.189], [0.013, 0.028, -0.18], [0.013, 0.028, -0.171], [0.013, 0.028, -0.162], [0.013, 0.028, -0.153], [0.013, 0.028, -0.144], [0.013, 0.028, -0.135]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-02: {motion: {path: [[0.013, 0.028, -0.1782], [0.013, 0.028, -0.1692], [0.013, 0.028, -0.1602], [0.013, 0.028, -0.1512], [0.013, 0.028, -0.1422], [0.013, 0.028, -0.1332], [0.013, 0.028, -0.1242]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-03: {motion: {path: [[0.013, 0.028, -0.1674], [0.013, 0.028, -0.1584], [0.013, 0.028, -0.1494], [0.013, 0.028, -0.1404], [0.013, 0.028, -0.1314], [0.013, 0.028, -0.1224], [0.013, 0.028, -0.1134]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-04: {motion: {path: [[0.013, 0.028, -0.1566], [0.013, 0.028, -0.1476], [0.013, 0.028, -0.1386], [0.013, 0.028, -0.1296], [0.013, 0.028, -0.1206], [0.013, 0.028, -0.1116], [0.013, 0.028, -0.1026]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-05: {motion: {path: [[0.013, 0.028, -0.1458], [0.013, 0.028, -0.1368], [0.013, 0.028, -0.1278], [0.013, 0.028, -0.1188], [0.013, 0.028, -0.1098], [0.013, 0.028, -0.1008], [0.013, 0.028, -0.0918]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-06: {motion: {path: [[0.013, 0.028, -0.135], [0.013, 0.028, -0.126], [0.013, 0.028, -0.117], [0.013, 0.028, -0.108], [0.013, 0.028, -0.099], [0.013, 0.028, -0.09], [0.013, 0.028, -0.081]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-07: {motion: {path: [[0.013, 0.028, -0.1242], [0.013, 0.028, -0.1152], [0.013, 0.028, -0.1062], [0.013, 0.028, -0.0972], [0.013, 0.028, -0.0882], [0.013, 0.028, -0.0792], [0.013, 0.028, -0.0702]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-08: {motion: {path: [[0.013, 0.028, -0.1134], [0.013, 0.028, -0.1044], [0.013, 0.028, -0.0954], [0.013, 0.028, -0.0864], [0.013, 0.028, -0.0774], [0.013, 0.028, -0.0684], [0.013, 0.028, -0.0594]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-09: {motion: {path: [[0.013, 0.028, -0.1026], [0.013, 0.028, -0.0936], [0.013, 0.028, -0.0846], [0.013, 0.028, -0.0756], [0.013, 0.028, -0.0666], [0.013, 0.028, -0.0576], [0.013, 0.028, -0.0486]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-10: {motion: {path: [[0.013, 0.028, -0.0918], [0.013, 0.028, -0.0828], [0.013, 0.028, -0.0738], [0.013, 0.028, -0.0648], [0.013, 0.028, -0.0558], [0.013, 0.028, -0.0468], [0.013, 0.028, -0.0378]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-11: {motion: {path: [[0.013, 0.028, -0.081], [0.013, 0.028, -0.072], [0.013, 0.028, -0.063], [0.013, 0.028, -0.054], [0.013, 0.028, -0.045], [0.013, 0.028, -0.036], [0.013, 0.028, -0.027]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-12: {motion: {path: [[0.013, 0.028, -0.0702], [0.013, 0.028, -0.0612], [0.013, 0.028, -0.0522], [0.013, 0.028, -0.0432], [0.013, 0.028, -0.0342], [0.013, 0.028, -0.0252], [0.013577, 0.028, -0.0162]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-13: {motion: {path: [[0.013, 0.028, -0.0594], [0.013, 0.028, -0.0504], [0.013, 0.028, -0.0414], [0.013, 0.028, -0.0324], [0.013, 0.028, -0.0234], [0.014061, 0.028, -0.0144], [0.018073, 0.028, -0.0054]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-14: {motion: {path: [[0.013, 0.028, -0.0486], [0.013, 0.028, -0.0396], [0.013, 0.028, -0.0306], [0.013, 0.028, -0.0216], [0.014669, 0.028, -0.0126], [0.019099, 0.028, -0.0036], [0.024591, 0.028, 0.0054]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-15: {motion: {path: [[0.013, 0.028, -0.0378], [0.013, 0.028, -0.0288], [0.013038, 0.028, -0.0198], [0.015388, 0.028, -0.0108], [0.020167, 0.028, -0.0018], [0.025667, 0.028, 0.0072], [0.03018, 0.028, 0.0162]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-16: {motion: {path: [[0.013, 0.028, -0.027], [0.013232, 0.028, -0.018], [0.016204, 0.028, -0.009], [0.021264, 0.028, 0], [0.026703, 0.028, 0.009], [0.030814, 0.028, 0.018], [0.032, 0.028, 0.027]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-17: {motion: {path: [[0.013577, 0.028, -0.0162], [0.017104, 0.028, -0.0072], [0.022376, 0.028, 0.0018], [0.027686, 0.028, 0.0108], [0.031327, 0.028, 0.0198], [0.032, 0.028, 0.0288], [0.032, 0.028, 0.0378]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-18: {motion: {path: [[0.018073, 0.028, -0.0054], [0.02349, 0.028, 0.0036], [0.028602, 0.028, 0.0126], [0.031704, 0.028, 0.0216], [0.032, 0.028, 0.0306], [0.032, 0.028, 0.0396], [0.032, 0.028, 0.0486]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-19: {motion: {path: [[0.024591, 0.028, 0.0054], [0.029438, 0.028, 0.0144], [0.031933, 0.028, 0.0234], [0.032, 0.028, 0.0324], [0.032, 0.028, 0.0414], [0.032, 0.028, 0.0504], [0.032, 0.028, 0.0594]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-20: {motion: {path: [[0.03018, 0.028, 0.0162], [0.032, 0.028, 0.0252], [0.032, 0.028, 0.0342], [0.032, 0.028, 0.0432], [0.032, 0.028, 0.0522], [0.032, 0.028, 0.0612], [0.032, 0.028, 0.0702]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-21: {motion: {path: [[0.032, 0.028, 0.027], [0.032, 0.028, 0.036], [0.032, 0.028, 0.045], [0.032, 0.028, 0.054], [0.032, 0.028, 0.063], [0.032, 0.028, 0.072], [0.032, 0.028, 0.081]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-22: {motion: {path: [[0.032, 0.028, 0.0378], [0.032, 0.028, 0.0468], [0.032, 0.028, 0.0558], [0.032, 0.028, 0.0648], [0.032, 0.028, 0.0738], [0.032, 0.028, 0.0828], [0.032, 0.028, 0.0918]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-23: {motion: {path: [[0.032, 0.028, 0.0486], [0.032, 0.028, 0.0576], [0.032, 0.028, 0.0666], [0.032, 0.028, 0.0756], [0.032, 0.028, 0.0846], [0.032, 0.028, 0.0936], [0.032, 0.028, 0.1026]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-24: {motion: {path: [[0.032, 0.028, 0.0594], [0.032, 0.028, 0.0684], [0.032, 0.028, 0.0774], [0.032, 0.028, 0.0864], [0.032, 0.028, 0.0954], [0.032, 0.028, 0.1044], [0.032, 0.028, 0.1134]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-25: {motion: {path: [[0.032, 0.028, 0.0702], [0.032, 0.028, 0.0792], [0.032, 0.028, 0.0882], [0.032, 0.028, 0.0972], [0.032, 0.028, 0.1062], [0.032, 0.028, 0.1152], [0.032, 0.028, 0.1242]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-26: {motion: {path: [[0.032, 0.028, 0.081], [0.032, 0.028, 0.09], [0.032, 0.028, 0.099], [0.032, 0.028, 0.108], [0.032, 0.028, 0.117], [0.032, 0.028, 0.126], [0.032, 0.028, 0.135]], curve: catmull-rom, easing: ease-in-out}}
+      right-tooth-27: {motion: {path: [[0.032, 0.028, 0.0918], [0.032, 0.028, 0.1008], [0.032, 0.028, 0.1098], [0.032, 0.028, 0.1188], [0.032, 0.028, 0.1278], [0.032, 0.028, 0.1368], [0.032, 0.028, 0.1458]], curve: catmull-rom, easing: ease-in-out}}
+    reference_ids: [zipper-mechanism]
+
+  - id: back-to-the-jacket
+    frames: auto
+    min_frames: 197
+    tail_frames: 34
+    label: A fork you use every day
+    spoken: Back on the workbench, it looks like an ordinary zipper. The little fork is still doing all the guiding inside.
+    camera: {end_position: [0.34, 0.95, 0.70], end_target: [0, 0.020, -0.027], end_fov_y: 45}
+    overrides:
+      removable-lid: {visible: true, motion: {end_position: [0, 0, 0], end_rotation: [0, 0, 0], easing: ease-in-out}}
+      distant-teeth: {visible: true}
+    reference_ids: [zipper-mechanism]
+audio:
+  mode: tts
+  voice: am_michael
+  speed: 1.06
+  lang: en-us
+  mix:
+    - {asset: zip-click, shot: jacket-on-the-bench, offset_frames: 5, gain_db: -24}
+    - {asset: lid-whoosh, shot: lift-the-cover, offset_frames: 5, gain_db: -26}
+    - {asset: joined-click, shot: show-the-joined-seam, offset_frames: 5, gain_db: -28}
+thumbnail:
+  shot: guide-the-teeth-together
+  frame: 110
+  title: The fork inside a zipper

@@ -1,17 +1,18 @@
 # OddLaw 3D Cutaway Playbook
 
-A local, YAML-driven engine for animated 3D cutaways and mechanism explainers. Define the scene once, choose **Three.js + Remotion** or **Blender EEVEE + Freestyle** per shot, and export a narrated MP4, thumbnail, and review package from a single recipe.
+A local, YAML-driven engine for animated 3D cutaways and mechanism explainers. In unified mode, **Three.js** compiles geometry, motion, and cameras, and **Blender EEVEE + Freestyle** renders every 3D frame. You can also choose a renderer per shot or insert a prerecorded clip. A single recipe exports a narrated MP4, thumbnail, and review package.
 
-**Current version · [v1.2.0](CHANGELOG.md)** · [Windows setup](docs/INSTALL.md) · [YAML authoring](docs/YAML_AUTHORING.md) · [Render gallery](showcase/README.md)
+**Current version · [v1.3.0](CHANGELOG.md)** · [Windows setup](docs/INSTALL.md) · [Unified production](docs/UNIFIED_PRODUCTION.md) · [YAML authoring](docs/YAML_AUTHORING.md) · [Render gallery](showcase/README.md)
 
-[![Nine frames from the butterfly valve demo, showing the disc close, turn, and let water pass on either side](showcase/v1.2/butterfly-valve/qa_contact.jpg)](showcase/README.md)
+[![Intact and sectioned views of the same toilet and bathroom in two frames rendered with Blender EEVEE](verification/v1.3/toilet-reveal.jpg)](verification/v1.3/ACCEPTANCE.md)
 
-The butterfly valve demo switches from Three.js to Blender during the quarter turn and back to Three.js for the flow. The camera and moving parts share the same scene data across the three shots. [Download the demo MP4](showcase/v1.2/butterfly-valve/final.mp4) · [Episode YAML](examples/butterfly_valve/episode-v1.2.yaml)
+The unified toilet example keeps one bathroom and lighting setup through the reveal. These frames come from a two-shot export using its public GLB assets. The v1.2 butterfly valve demo shows the original workflow with the renderer selected per shot. [Toilet recipe](examples/toilet-siphon/episode.yaml) · [Butterfly valve demo MP4](showcase/v1.2/butterfly-valve/final.mp4)
 
 ## What the engine does
 
 - **Build a reusable scene.** Define a hierarchy of parts, static GLB meshes, cut planes, materials, and camera moves. A shared compiler resolves geometry and poses for both renderers.
-- **Explain the mechanism.** Move a capped section through a primitive, route tracers along a curved path, anchor callouts to 3D parts, and reveal components when they matter.
+- **Reveal the mechanism in context.** Keep the set, lighting, and camera consistent as you move from a wide view into a cutaway. Blend the visibility of aligned models, move a capped section through a primitive, or animate a lid opening.
+- **Show how parts move.** Guide parts along curves, keep particle streams continuous across shots, and anchor callouts to 3D parts.
 - **Style episodes in YAML.** Inherit presets and set typography, colors, safe zones, and watermarks through a theme.
 - **Synchronize narration and graphics.** Use a supplied WAV or local Kokoro speech. Auto-timed shots follow the length of the narration and relative sound cues follow the edit. Local Faster-Whisper can time word highlights.
 - **Review and revise exports.** Review sampled frames from the encoded video. Reuse cached 3D shots when changing compatible overlays or the cover. Each render goes into a separate run folder.
@@ -27,14 +28,19 @@ Install Windows dependencies and run the commands below in PowerShell from the c
 .\oddlaw.cmd render examples/butterfly_valve/episode-recorded.yaml --out build --cache build/cache
 ```
 
-For the v1.2 demo with generated narration, a moving callout, and particle streams, install the speech models once and change recipes.
+## Render a unified episode
+
+The v1.3 examples use the same renderer from the establishing view through the cutaway. Install the local speech models for generated narration and automatic caption timing, then validate and render the toilet siphon recipe.
 
 ```powershell
 py -3.12 scripts/fetch_models.py
-.\oddlaw.cmd render examples/butterfly_valve/episode-v1.2.yaml --out build --cache build/cache
+.\oddlaw.cmd validate examples/toilet-siphon/episode.yaml
+.\oddlaw.cmd render examples/toilet-siphon/episode.yaml --out build --cache build/cache
 ```
 
-The final line prints the output folder. Each run includes `final.mp4`, `thumbnail.jpg`, `qa_contact.jpg`, the episode YAML, and `manifest.json`. The manifest records timing, backend choices, tool versions, fingerprints of inputs, and output hashes. Automatic captions also produce `captions.json`.
+[Toilet siphon](examples/toilet-siphon/episode.yaml) · [Zipper slider](examples/zipper-slider/episode.yaml) · [Dishwasher spray arm](examples/dishwasher-spray-arm/episode.yaml) · [v1.2 butterfly valve recipe with generated narration](examples/butterfly_valve/episode-v1.2.yaml)
+
+The final line prints the output folder. Each run includes `final.mp4`, `thumbnail.jpg`, `qa_contact.jpg`, the episode YAML, and `manifest.json`. The manifest records timing, backend choices, tool versions, fingerprints of inputs, and output hashes. Unified runs also identify the compiler, renderer, and color transform. Automatic captions also produce `captions.json`.
 
 ## Repository layout
 

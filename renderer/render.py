@@ -162,7 +162,7 @@ class ThreeSession:
                 self.temp.cleanup()
 
 
-def run(input_path, output, session=None):
+def run(input_path, output, session=None, *, sample_frames=None):
     shot = json.loads(input_path.read_text(encoding="utf-8-sig"))
     backend = shot["backend"]
     if backend not in ("blender", "three"):
@@ -195,6 +195,20 @@ def run(input_path, output, session=None):
         compiled = public / "compiled.json"
         started = time.perf_counter()
         subprocess.run([d["node"], HERE / "compile.cjs", spec, compiled], check=True, env=env)
+        if sample_frames is not None:
+            indices = list(sample_frames)
+            if not indices or indices != sorted(set(indices)) or indices[0] < 0 or indices[-1] >= shot["frames"]:
+                raise ValueError("Choose increasing frame indices inside the shot")
+            ir = json.loads(compiled.read_text(encoding="utf-8"))
+            ir["cameras"] = [ir["cameras"][i] for i in indices]
+            if ir.get("reveal_weights"):
+                ir["reveal_weights"] = [ir["reveal_weights"][i] for i in indices]
+            for obj in ir["objects"]:
+                for key in ("poses", "mesh_frames"):
+                    if len(obj.get(key, ())) > 1:
+                        obj[key] = [obj[key][i] for i in indices]
+            ir["frames"] = shot["frames"] = len(indices)
+            compiled.write_text(json.dumps(ir, separators=(",", ":")), encoding="utf-8")
         compile_seconds = round(time.perf_counter()-started, 3)
         if backend == "three":
             if session is None:
@@ -207,6 +221,17 @@ def run(input_path, output, session=None):
             command = [d["blender"], "--background", "--factory-startup", "--disable-autoexec",
                        "--python-exit-code", "17", "--python", HERE / "blender_scene.py", "--", compiled, output]
             subprocess.run(command, check=True, env=env)
+            if shot.get("reveal_window"):
+                from PIL import Image
+                weights = json.loads(compiled.read_text(encoding="utf-8")).get("reveal_weights", [])
+                for index, weight in enumerate(weights):
+                    if 0 < weight < 1:
+                        previous = output / f"prior_{index:06d}.png"
+                        current = output / f"frame_{index:06d}.png"
+                        with Image.open(previous) as prior, Image.open(current) as target:
+                            merged = Image.blend(prior.convert("RGB"), target.convert("RGB"), weight)
+                        merged.save(current)
+                        previous.unlink()
         for idx in range(shot["frames"]):
             frame = output / f"frame_{idx:06d}.png"
             if not frame.is_file() or not frame.stat().st_size:

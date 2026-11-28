@@ -190,6 +190,7 @@ def load_asset(part, path, override, hidden=False):
                 obj.data.materials.append(override)
             for slot in obj.material_slots:
                 slot.material = override
+    return [axis, *imported]
 
 
 def main(compiled, output):
@@ -236,7 +237,7 @@ def main(compiled, output):
     fs.crease_angle = math.radians(145)
     line = fs.linesets[0] if fs.linesets else fs.linesets.new("Technical contours")
     if line.linestyle is None:
-        line.linestyle = bpy.data.linestyles.new("OddLaw ink")
+        line.linestyle = bpy.data.linestyles.new("Scene contours")
     line.select_silhouette = True
     line.select_border = True
     line.select_crease = True
@@ -245,11 +246,12 @@ def main(compiled, output):
     line.linestyle.alpha = 0.7
     line.linestyle.caps = "ROUND"
     mats = {name: material(name, conf) for name, conf in s["materials"].items()}
-    default = material("OddLaw Neutral", {"color": "#afbbc9"})
+    default = material("Neutral", {"color": "#afbbc9"})
     meshes = {key: geometry(key, val) for key, val in s["meshes"].items()}
     cut_parts = bpy.data.collections.new("Capped solids")
     scene.collection.children.link(cut_parts)
     parts = {}
+    changing = []
     for o in s["objects"]:
         hidden = not o.get("visible", True)
         part = make_object(o["id"], meshes.get(o.get("mesh")))
@@ -261,8 +263,11 @@ def main(compiled, output):
             for slot, key in zip(part.material_slots, ("material", "cap")):
                 slot.link = "OBJECT"
                 slot.material = mats.get(o.get(key), default)
+        nodes = [part]
         if o.get("asset"):
-            load_asset(part, compiled.parent / o["asset"], mats.get(o.get("material")), hidden=hidden)
+            nodes.extend(load_asset(part, compiled.parent / o["asset"], mats.get(o.get("material")), hidden=hidden))
+        if "prior_visible" in o:
+            changing.append((nodes, o["prior_visible"], not hidden))
         parts[o["id"]] = part
     if cut_parts.objects and scene.render.use_freestyle:
         # CSG triangulation can introduce T-junctions on an otherwise unbroken
@@ -315,9 +320,19 @@ def main(compiled, output):
                     for slot, key in zip(part.material_slots, ("material", "cap")):
                         slot.link = "OBJECT"
                         slot.material = mats.get(o.get(key), default)
-        bpy.context.view_layer.update()
-        scene.render.filepath = str(output / f"frame_{frame:06d}.png")
-        bpy.ops.render.render(write_still=True)
+        weight = s["reveal_weights"][frame] if changing else 1
+        # Both plates share this exact camera, light rig, and animated transforms.
+        # Only the visibility of the changed assembly differs.
+        passes = [(False, "frame")] if weight >= 1 else [(True, "frame")]
+        if 0 < weight < 1:
+            passes = [(True, "prior"), (False, "frame")]
+        for prior, prefix in passes:
+            for nodes, old, new in changing:
+                for node in nodes:
+                    node.hide_render = node.hide_viewport = not (old if prior else new)
+            bpy.context.view_layer.update()
+            scene.render.filepath = str(output / f"{prefix}_{frame:06d}.png")
+            bpy.ops.render.render(write_still=True)
 
 
 if __name__ == "__main__":

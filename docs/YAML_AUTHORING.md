@@ -2,6 +2,8 @@
 
 The examples use the base format, with the duration and poses specified for each shot. **[The v1.1 fields](V1_1.md)** add perspective projection, outlines, ambient occlusion, easing, moving cut planes, automatic shot durations for text-to-speech (TTS), relative sound cues, and state inheritance. **[Version 1.2](V1_2.md)** adds preset inheritance (`extends`), `theme`/`safe_zone`/`watermark`, `visible`, `arrow`, `stream`, 3D `callouts`, and `captions: auto`.
 
+Unified production in v1.3 uses Three.js for scene compilation and Blender for every 3D frame, with continuity checks, matched visibility reveals, and particle streams that carry across shots. [Unified production guide](UNIFIED_PRODUCTION.md)
+
 The sample episode answers the question “Why is the disc still inside the pipe when the valve is open?” At nine seconds, it is short enough to try a different material, camera position, or voice and quickly see the effect. For your first episode, copy the **entire folder** containing the YAML, model, narration, and source notes. [Complete butterfly valve episode](../examples/butterfly_valve/episode.yaml)
 
 ## 1. Run an episode and make targeted changes
@@ -120,7 +122,9 @@ Use one GLB node when the whole assembly moves together. To control two parts in
 
 ### Shots, narration, and labels
 
-Every shot requires `id`, `backend`, and `frames`. List shots in playback order. Divide the total frame count by the frame rate to get the duration. To keep the same duration when moving from 24 to 30 fps, change a three-second shot from 72 to 90 frames and adjust the timing in `thumbnail`, `audio.mix`, and any referenced clips.
+In the per-shot workflow shown here, every shot requires `id`, `backend`, and `frames`. In unified mode, `backend` may be omitted for 3D shots. Use `backend: clip` for an imported video in either mode. [Unified shot fields and examples](UNIFIED_PRODUCTION.md)
+
+List shots in playback order. Divide the total frame count by the frame rate to get the duration. To keep the same duration when moving from 24 to 30 fps, change a three-second shot from 72 to 90 frames and adjust the timing in `thumbnail`, `audio.mix`, and any referenced clips.
 
 | Option | How to use it |
 |---|---|

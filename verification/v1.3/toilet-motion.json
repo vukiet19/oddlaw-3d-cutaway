@@ -1,0 +1,49 @@
+{
+  "episode": "toilet-siphon",
+  "production_frames": 1491,
+  "render_sample_size": [
+    360,
+    640
+  ],
+  "fps": 30,
+  "continuous_camera_joins": 6,
+  "motion_samples": {
+    "reveal": {
+      "first_frame": 184,
+      "frames": 36
+    },
+    "return": {
+      "first_frame": 1368,
+      "frames": 31
+    }
+  },
+  "mechanism_frame": 454,
+  "largest_rotation_step_deg": 0.4088,
+  "largest_magnification_step_percent": 0.1762,
+  "scene_joins": [
+    {
+      "to": "reveal-tank-and-trap",
+      "mean_rgb_difference_8bit": 0.001
+    },
+    {
+      "to": "charge-the-passage",
+      "mean_rgb_difference_8bit": 0.0
+    },
+    {
+      "to": "full-column",
+      "mean_rgb_difference_8bit": 0.046
+    },
+    {
+      "to": "air-breaks-the-siphon",
+      "mean_rgb_difference_8bit": 0.859
+    },
+    {
+      "to": "refill-the-bowl",
+      "mean_rgb_difference_8bit": 0.0
+    },
+    {
+      "to": "back-in-the-bathroom",
+      "mean_rgb_difference_8bit": 0.023
+    }
+  ]
+}

@@ -11,9 +11,13 @@ from faster_whisper import WhisperModel
 import yaml
 
 if __package__:
-    from .word_alignment import _align_beat_words, _group_words_into_chunks, count_matched_tokens, token_key
+    from .word_alignment import (
+        _align_beat_words, _group_words_into_chunks, count_matched_tokens, fit_word_intervals, token_key,
+    )
 else:
-    from word_alignment import _align_beat_words, _group_words_into_chunks, count_matched_tokens, token_key
+    from word_alignment import (
+        _align_beat_words, _group_words_into_chunks, count_matched_tokens, fit_word_intervals, token_key,
+    )
 
 ROOT = Path(__file__).resolve().parents[1]
 if not __package__:
@@ -83,12 +87,19 @@ def align(doc, audio_path, model_dir=None, lang=None):
                                    str(audio_path), "-map", "0:a:0", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"])
     samples = np.frombuffer(pcm, dtype="<f4")
     model = WhisperModel(str(model_dir), device="cpu", compute_type="int8", local_files_only=True)
-    # One transcription preserves acoustic context across shot boundaries. Assign a word
-    # to only one shot using its midpoint, even when its estimated interval crosses a cut.
-    transcript = " ".join(s.get("spoken", "") for s in doc["shots"])
-    segments, _ = model.transcribe(samples, language=lang, word_timestamps=True,
-                                   initial_prompt=transcript[:500], vad_filter=False)
-    recognized = [w for seg in segments for w in (seg.words or []) if token_key(w.word, lang=lang)]
+
+    def recognize(audio, prompt=None):
+        segments, _ = model.transcribe(audio, language=lang, word_timestamps=True,
+                                       initial_prompt=prompt, vad_filter=False)
+        return [w for seg in segments for w in (seg.words or []) if token_key(w.word, lang=lang)]
+
+    # TTS renders each line into its own shot with a known boundary. Transcribe
+    # that window directly so a guessed segment cannot overwrite a different line.
+    per_shot = doc.get("audio", {}).get("mode") == "tts"
+    if not per_shot:
+        # Keep acoustic context for recordings that may speak across a cut.
+        transcript = " ".join(s.get("spoken", "") for s in doc["shots"])
+        recognized = recognize(samples, prompt=transcript[:500])
     chunks, notes = [], []
     first, fps = 0, doc["video"]["fps"]
     for shot in doc["shots"]:
@@ -97,24 +108,28 @@ def align(doc, audio_path, model_dir=None, lang=None):
         tokens = shot.get("spoken", "").split()
         if not tokens:
             continue
-        window = samples[round(start * 16000):round(stop * 16000)]
+        first_sample = round(start * 16000)
+        window = samples[first_sample:round(stop * 16000)]
         voice = np.flatnonzero(np.abs(window) > 0.006)
         if not voice.size:
             raise ValueError(f"Shot {shot['id']} has text but its narration is silent")
         begin = max(0, int(voice[0]) - 320) / 16000
         finish = min(len(window), int(voice[-1]) + 640) / 16000
+        speech_start, speech_end = start + begin, min(stop, start + finish)
+        offset = first_sample / 16000 if per_shot else 0
+        candidates = recognize(window) if per_shot else recognized
         words = []
-        for word in recognized:
-            if start <= (word.start + word.end) / 2 < stop:
-                lo, hi = max(start + begin, word.start), min(start + finish, word.end)
+        for word in candidates:
+            word_start, word_end = word.start + offset, word.end + offset
+            if start <= (word_start + word_end) / 2 < stop:
+                lo, hi = max(speech_start, word_start), min(speech_end, word_end)
                 if hi > lo:
                     words.append({"word": word.word.strip(), "start": lo, "end": hi})
-        aligned = _align_beat_words(tokens, words, start + begin, start + finish, lang=lang)
-        for i, word in enumerate(aligned):
-            if i + 1 < len(aligned):
-                word["end"] = min(word["end"], aligned[i + 1]["start"])
-            if word["end"] <= word["start"]:
-                raise ValueError(f"Overlapping word alignment in shot {shot['id']}. Split the recording or supply manual timings.")
+        aligned = _align_beat_words(tokens, words, speech_start, speech_end, lang=lang)
+        try:
+            fit_word_intervals(aligned, speech_start, speech_end)
+        except ValueError as exc:
+            raise ValueError(f"Shot {shot['id']}: {exc}") from exc
         chunks.extend(_group_words_into_chunks(aligned))
         matched = count_matched_tokens(tokens, words, lang=lang)
         notes.append({"shot": shot["id"], "language": lang, "words": len(tokens),

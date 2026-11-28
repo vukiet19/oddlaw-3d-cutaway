@@ -173,12 +173,36 @@ function pose(o, phase, trajectory) {
 }
 function compile(s, options = {}) {
   const skipMeshes = Boolean(options.skipMeshes);
-  const times = Array.from({length:s.frames}, (_, i) => i / Math.max(1, s.frames-1));
+  const spanFrames = Math.max(1, s.frames - 1);
+  const times = Array.from({length:s.frames}, (_, i) => i / spanFrames);
   const byId = new Map(s.objects.map(o => [o.id, o]));
-  const visibleOf = (o) => {
+  function trajectoriesFor(objects) {
+    return new Map(objects.flatMap(o => o.motion?.curve === 'catmull-rom' && o.motion.path
+      ? [[o.id, centerline(o.motion.path, o.motion.curve)]] : []));
+  }
+  const trajectories = trajectoriesFor(s.objects);
+  const history = (s.emitter_history ?? []).map(entry => ({
+    frames:entry.frames, nodes:new Map(entry.objects.map(o => [o.id,o])), paths:trajectoriesFor(entry.objects)
+  }));
+  function worldAt(o, phase, nodes, paths) {
+    const {p, q, s} = pose(o, phase, paths.get(o.id));
+    const local = new THREE.Matrix4().compose(vec(p), new THREE.Quaternion(...q), vec(s));
+    return o.parent ? worldAt(nodes.get(o.parent), phase, nodes, paths).multiply(local) : local;
+  }
+  function launchTransform(o, frame) {
+    if (frame >= 0 || !history.length)
+      return worldAt(o, Math.max(0, frame)/spanFrames, byId, trajectories);
+    for (const entry of history) {
+      frame += entry.frames;
+      if (frame >= 0 || entry === history.at(-1))
+        return worldAt(entry.nodes.get(o.id), Math.max(0,frame)/Math.max(1,entry.frames-1), entry.nodes, entry.paths);
+    }
+  }
+  const visibleOf = (o, prior = false) => {
     let cur = o;
     while (cur) {
-      if (cur.visible === false) return false;
+      const visible = prior ? (s.previous_visibility?.[cur.id] ?? cur.visible) : cur.visible;
+      if (visible === false) return false;
       cur = cur.parent ? byId.get(cur.parent) : null;
     }
     return true;
@@ -197,27 +221,37 @@ function compile(s, options = {}) {
   const objects = [];
   for (const o of s.objects) {
     const visible = visibleOf(o);
+    const before = visibleOf(o, true);
+    const prior_visible = before === visible ? undefined : before;
     if (o.kind === 'stream') {
+      objects.push({id: o.id, parent: o.parent, visible, prior_visible, mesh: null, material: o.material, cap: o.material,
+        poses: [pose(o, 0, null)]});
+      if ((!visible && !before) || skipMeshes) continue;
       const count = o.count ?? 5;
       const radius = o.radius ?? 0.055;
-      const cycles = o.cycles ?? 1.0;
+      const detached = o.flight_frames !== undefined;
+      const cycles = detached ? spanFrames / o.flight_frames : (o.cycles ?? 1.0);
       const fade = o.fade ?? 0.10;
       const trajectory = o.curve === 'catmull-rom' && o.points.length > 2 ? centerline(o.points, o.curve) : null;
-      objects.push({id: o.id, parent: o.parent, visible, mesh: null, material: o.material, cap: o.material,
-        poses: [pose(o, 0, null)]});
       const sphereMesh = registerMesh(JSON.stringify(['sphere', radius]), () => makeMesh({kind: 'sphere', radius}));
       for (let k = 0; k < count; k++) {
         const poses = times.map(phase => {
-          const u = ((k / count + cycles * phase) % 1 + 1) % 1;
-          const p = trajectory ? trajectory.getPointAt(u).toArray() : pathPoint(o.points, u);
+          const u = ((k / count + (s.stream_phases?.[o.id] ?? 0) + cycles * phase) % 1 + 1) % 1;
+          let p = trajectory ? trajectory.getPointAt(u).toArray() : pathPoint(o.points, u);
           let env = 1.0;
           if (fade > 0) {
             const ramp = Math.max(0, Math.min(1, u / fade, (1 - u) / fade));
             env = Math.max(0.001, ramp * ramp * (3 - 2 * ramp));
           }
+          if (detached) {
+            // Each drop leaves from the nozzle's pose at emission, before the parent rotates again.
+            const transform = launchTransform(o, (phase - u / cycles) * spanFrames);
+            p = vec(p).applyMatrix4(transform).toArray();
+            env *= transform.getMaxScaleOnAxis();
+          }
           return {p, q: [0, 0, 0, 1], s: [env, env, env]};
         });
-        objects.push({id: `${o.id}__p${k}`, parent: o.id, visible, mesh: sphereMesh,
+        objects.push({id: `${o.id}__p${k}`, parent: detached ? undefined : o.id, visible, prior_visible, mesh: sphereMesh,
           material: o.material, cap: o.material, poses});
       }
       continue;
@@ -230,24 +264,41 @@ function compile(s, options = {}) {
     const mesh = meshAt(o.cut?.at);
     const mesh_frames = o.cut?.end_at === undefined ? undefined : times.map(t =>
       meshAt(THREE.MathUtils.lerp(o.cut.at,o.cut.end_at,ease(t,o.cut.easing))));
-    const trajectory = o.motion?.curve === 'catmull-rom' && o.motion.path ?
-      centerline(o.motion.path, o.motion.curve) : null;
-    objects.push({id:o.id, parent:o.parent, visible, mesh, mesh_frames, asset:o.asset, material:o.material, cap:o.cut?.material ?? o.material,
+    const trajectory = trajectories.get(o.id);
+    objects.push({id:o.id, parent:o.parent, visible, prior_visible, mesh, mesh_frames, asset:o.asset, material:o.material, cap:o.cut?.material ?? o.material,
       poses:(o.motion ? times : [0]).map(t => pose(o,t,trajectory))});
   }
   const camera = s.camera;
+  const unified = s.pipeline === 'unified';
+  const startOffset = vec(camera.position).sub(vec(camera.target));
+  const endOffset = vec(camera.end_position ?? camera.position).sub(vec(camera.end_target ?? camera.target));
+  const sphericalStart = new THREE.Spherical().setFromVector3(startOffset);
+  const sphericalEnd = new THREE.Spherical().setFromVector3(endOffset);
+  const deltaYaw = sphericalEnd.theta - sphericalStart.theta;
+  const yaw = Math.atan2(Math.sin(deltaYaw), Math.cos(deltaYaw));
+  const smooth = x => x*x*x*(x*(x*6-15)+10);
   const cameras = times.map(phase => {
-    const t = ease(phase,camera.easing);
-    const p = lerp3(camera.position,camera.end_position,t);
+    const t = unified ? smooth(phase) : ease(phase,camera.easing);
+    let p = lerp3(camera.position,camera.end_position,t);
     const target = lerp3(camera.target,camera.end_target,t);
+    if (unified && phase > 0 && phase < 1) {
+      const radius = sphericalStart.radius * Math.pow(sphericalEnd.radius / sphericalStart.radius, t);
+      const pitch = THREE.MathUtils.lerp(sphericalStart.phi, sphericalEnd.phi, t);
+      p = new THREE.Vector3().setFromSphericalCoords(radius, pitch, sphericalStart.theta + yaw*t)
+        .add(vec(target)).toArray();
+    }
     if (vec(p).distanceToSquared(vec(target)) < 1e-10) throw new Error('Camera coincides with target');
     const matrix = new THREE.Matrix4().lookAt(vec(p),vec(target),new THREE.Vector3(0,1,0));
-    return {p, q:new THREE.Quaternion().setFromRotationMatrix(matrix).toArray(),
+    return {p, ...(unified ? {target} : {}), q:new THREE.Quaternion().setFromRotationMatrix(matrix).toArray(),
       projection:camera.projection ?? 'orthographic',
       fov_y:THREE.MathUtils.lerp(camera.fov_y ?? 45,camera.end_fov_y ?? camera.fov_y ?? 45,t),
       span:THREE.MathUtils.lerp(camera.span ?? 1,camera.end_span ?? camera.span ?? 1,t)};
   });
-  return {...s, meshes, objects, cameras};
+  const reveal_weights = s.reveal_window && objects.some(o => o.prior_visible !== undefined) ? times.map(phase => {
+    const [start, end] = s.reveal_window;
+    return smooth(THREE.MathUtils.clamp((phase-start)/(end-start), 0, 1));
+  }) : undefined;
+  return {...s, meshes, objects, cameras, reveal_weights};
 }
 function projectCallouts(payload) {
   const {scene, callouts} = payload;
@@ -256,7 +307,7 @@ function projectCallouts(payload) {
   const groups = new Map();
   for (const o of compiled.objects) groups.set(o.id, new THREE.Group());
   for (const o of compiled.objects) (o.parent ? groups.get(o.parent) : root).add(groups.get(o.id));
-  const visMap = new Map(compiled.objects.map(o => [o.id, o.visible !== false]));
+  const visibility = new Map(compiled.objects.map(o => [o.id, o]));
   const perspective = (scene.camera?.projection ?? compiled.cameras[0].projection) === 'perspective';
   const camera = perspective
     ? new THREE.PerspectiveCamera(45, scene.width / scene.height, 0.01, 10000)
@@ -285,7 +336,9 @@ function projectCallouts(payload) {
       const off = spec.offset ?? [0, 0, 0];
       let visible = true;
       if (typeof spec.target === 'string') {
-        visible = visMap.get(spec.target) !== false;
+        const obj = visibility.get(spec.target);
+        const weight = compiled.reveal_weights?.[frame] ?? 1;
+        visible = (weight < 0.5 ? (obj.prior_visible ?? obj.visible) : obj.visible) !== false;
         pt.set(...off).applyMatrix4(groups.get(spec.target).matrixWorld);
       } else {
         pt.set(spec.target[0] + off[0], spec.target[1] + off[1], spec.target[2] + off[2]);

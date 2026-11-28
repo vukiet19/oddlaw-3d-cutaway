@@ -1,0 +1,3 @@
+extends: vertical-short.yaml
+pipeline: unified
+video: {fps: 30}

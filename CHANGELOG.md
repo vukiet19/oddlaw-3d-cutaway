@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.3.0 · 2026-11-28
+
+- Added unified production. Three.js compiles scene geometry, object motion, and cameras, and Blender EEVEE + Freestyle renders every 3D frame with the same color transform. Recipes with explicit backends on every shot continue to use the per-shot workflow unless they select unified mode.
+- Added target-tracked camera moves with eased endpoints and continuity checks for cameras and previously visible objects. Use `camera_cut: true` for an intentional edit.
+- Added configurable visibility reveals that blend the intact and cutaway views at matching camera poses, lighting, and transforms.
+- Preserved stream phase across continuous shots and added `flight_frames` for particles that keep their emitter’s launch pose.
+- Improved caption timing for synthesized narration and kept projected callouts clear of active caption cards where space permits.
+- Added the `unified-short` preset, three example episodes, and a rendered motion review tool.
+
+[Unified production guide](docs/UNIFIED_PRODUCTION.md) · [Examples](examples/README.md) · [Public verification](verification/v1.3/ACCEPTANCE.md)
+
 ## v1.2.0 · 2026-11-27
 
 - Added recipe inheritance with `extends` and a `theme` for typography, colors, safe zones, and text or image watermarks. The manifest fingerprints inherited presets.

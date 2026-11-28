@@ -13,7 +13,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from asset_lab.word_alignment import _align_beat_words, count_matched_tokens
+from asset_lab.word_alignment import _align_beat_words, count_matched_tokens, fit_word_intervals
 from core.app import inspect_inputs, project_shot_callouts
 from core.layout import overlay
 from core.recipe import RecipeError, load_episode, read_yaml_with_presets
@@ -34,6 +34,13 @@ def test_alignment():
     vi_gt = "\u0110\u0129a van xoay 90 \u0111\u1ed9".split()
     vi_asr = [{"word": w, "start": i * 0.3, "end": (i + 1) * 0.3} for i, w in enumerate(vi_gt)]
     assert count_matched_tokens(vi_gt, vi_asr, lang="vi") == len(vi_gt)
+
+    # Whisper can return identical starts or collapse two words at a cut.
+    overlap = [{"word": word, "start": 2.21, "end": 2.29} for word in ("side", "jets", "push")]
+    fit_word_intervals(overlap, 2.10, 2.2500333)
+    assert all(2.10 <= word["start"] < word["end"] <= 2.2500333 for word in overlap)
+    assert all(a["end"] <= b["start"] for a, b in zip(overlap, overlap[1:]))
+    assert [word["word"] for word in overlap] == ["side", "jets", "push"]
     print("PASS test_alignment: numbers (0-9999), symbols (deg/%), and Unicode")
 
 

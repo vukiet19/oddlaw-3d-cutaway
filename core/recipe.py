@@ -160,7 +160,7 @@ def validate_object(obj, materials, assets, where):
         "torus": "radius minor_radius cut",
         "tube": "points radius curve",
         "arrow": "points radius head_length head_radius curve",
-        "stream": "points radius count cycles fade curve",
+        "stream": "points radius count cycles flight_frames fade curve",
         "glb": "asset",
         "group": "",
     }
@@ -198,6 +198,9 @@ def validate_object(obj, materials, assets, where):
             number(obj["count"], where + ".count", 1, 64, integer=True)
         if "cycles" in obj:
             number(obj["cycles"], where + ".cycles", 0.05, 20)
+        if "flight_frames" in obj:
+            require("cycles" not in obj, where + ": choose cycles or flight_frames")
+            number(obj["flight_frames"], where + ".flight_frames", 1, 2400, integer=True)
         if "fade" in obj:
             number(obj["fade"], where + ".fade", 0, 0.35)
     if kind == "glb":
@@ -284,10 +287,58 @@ def settled_scene(objects, camera_config, frames):
     return settled, last_camera
 
 
+def orientation(angles):
+    """Quaternion of the compiler's XYZ Euler angles, in degrees."""
+    x, y, z = (math.radians(v) / 2 for v in angles)
+    cx, cy, cz = math.cos(x), math.cos(y), math.cos(z)
+    sx, sy, sz = math.sin(x), math.sin(y), math.sin(z)
+    return (sx*cy*cz + cx*sy*sz, cx*sy*cz - sx*cy*sz,
+            cx*cy*sz + sx*sy*cz, cx*cy*cz - sx*sy*sz)
+
+
+def check_subject_continuity(previous, incoming, shot_id):
+    visible = {}
+    for key, old in previous.items():  # Parents precede children in the resolved hierarchy.
+        visible[key] = old.get("visible", True) and visible.get(old.get("parent"), True)
+        if not visible[key]:
+            continue
+        obj = incoming[key]
+        for prop in ("position", "scale", "rotation"):
+            default = [1, 1, 1] if prop == "scale" else [0, 0, 0]
+            start, finish = obj.get(prop, default), old.get(prop, default)
+            if prop == "position" and "path" in obj.get("motion", {}):
+                start = obj["motion"]["path"][0]
+            if start == finish:
+                continue
+            if prop == "rotation":
+                dot = sum(a*b for a, b in zip(orientation(start), orientation(finish)))
+                same = abs(dot) >= 1 - 1e-12
+            else:
+                same = all(math.isclose(a, b, rel_tol=1e-10, abs_tol=1e-8) for a,b in zip(start, finish))
+            require(same, f"{shot_id}: visible {key}.{prop} jumps. Start the motion at its last pose "
+                    f"and animate end_{prop}, or declare an editorial camera_cut.")
+
+
+def emitter_history(objects, frames):
+    """Store only transforms needed to reconstruct a moving nozzle at launch."""
+    nodes = {}
+    longest_flight = 0
+    for obj in objects.values():
+        if "flight_frames" not in obj:
+            continue
+        longest_flight = max(longest_flight, obj["flight_frames"])
+        while obj["id"] not in nodes:
+            nodes[obj["id"]] = {k: obj[k] for k in ("id", "parent", "position", "rotation", "scale", "motion") if k in obj}
+            if "parent" not in obj:
+                break
+            obj = objects[obj["parent"]]
+    return longest_flight, {"frames": frames, "objects": list(nodes.values())}
+
+
 def load_episode(path, *, document=None):
     path = Path(path).resolve()
     doc = read_yaml_with_presets(path)[0] if document is None else deepcopy(document)
-    fields(doc, "version episode video assets references scene shots audio thumbnail captions_asset captions persist_state theme",
+    fields(doc, "version episode video assets references scene shots audio thumbnail captions_asset captions persist_state theme pipeline",
            "version episode video scene shots thumbnail", "root")
     number(doc["version"], "version", 1, 1, integer=True)
     require(isinstance(doc.get("persist_state", False), bool), "persist_state must be true or false")
@@ -388,11 +439,25 @@ def load_episode(path, *, document=None):
     shots = {}
     starts = {}
     cursor = 0
+    sequence = entries(doc["shots"], "shots", 1)
+    if "pipeline" not in doc and any(isinstance(s, dict) and "backend" not in s for s in sequence):
+        doc["pipeline"] = "unified"
+    require(doc.get("pipeline", "per-shot") in ("per-shot", "unified"), "Unknown production pipeline")
+    unified = doc.get("pipeline") == "unified"
+    previous_3d = False
+    stream_phases = {}
+    history = []
     last_objects, last_camera = objects, scene["camera"]
-    for shot in entries(doc["shots"], "shots", 1):
+    for shot in sequence:
         common = "id backend frames caption label spoken reference_ids min_frames tail_frames"
+        if unified and isinstance(shot, dict):
+            require(shot.get("backend", "blender") in ("blender", "clip"),
+                    "Unified production uses Three.js compilation and Blender final shading for every 3D shot")
+            shot.setdefault("backend", "blender")
         require(isinstance(shot, dict) and shot.get("backend") in ("three","blender","clip"), "Invalid shot backend")
         clip = shot["backend"] == "clip"
+        if unified and not clip:
+            common += " camera_cut reveal_window"
         fields(shot, common + (" clip start_frame" if clip else " camera overrides persist_state callouts"),
                "id backend frames" + (" clip" if clip else ""), "shot")
         k = ident(shot["id"], "shot.id")
@@ -414,13 +479,32 @@ def load_episode(path, *, document=None):
             require(asset_id in assets, k + ": unknown clip asset")
             number(shot.get("start_frame", 0), k + ".start_frame", 0, integer=True)
             resolved = None
+            previous_3d = False
+            stream_phases = {}
+            history = []
         else:
             require(bool(objects), k + ": empty 3D scene")
             require(isinstance(shot.get("camera", {}), dict), k + ".camera must be a mapping")
-            inherit = shot.get("persist_state", doc.get("persist_state", False))
+            inherit = shot.get("persist_state", doc.get("persist_state", unified))
             require(isinstance(inherit, bool), k + ".persist_state must be true or false")
             cam = {**(last_camera if inherit else scene["camera"]), **shot.get("camera", {})}
             camera(cam, k + ".camera")
+            if unified:
+                cut = shot.get("camera_cut", False)
+                require(isinstance(cut, bool), k + ".camera_cut must be a boolean")
+                if previous_3d and not cut:
+                    defaults = {"projection": "orthographic", "fov_y": 45, "span": 1}
+                    for key in ("position", "target", "fov_y", "span", "projection"):
+                        if cam.get(key, defaults.get(key)) != last_camera.get(key, defaults.get(key)):
+                            hint = "Set camera_cut for a change of projection." if key == "projection" else (
+                                f"Use end_{key} for a move or camera_cut for an editorial cut.")
+                            raise RecipeError(f"{k}: camera {key} jumps at the cut. {hint}")
+                window = shot.get("reveal_window")
+                if window is not None:
+                    require(isinstance(window, list) and len(window) == 2, k + ": expected [start, end] fractions")
+                    for value in window:
+                        number(value, k + ".reveal_window", 0, 1)
+                    require(window[0] < window[1], k + ": reveal_window must increase")
             per_shot = deepcopy(last_objects if inherit else objects)
             overrides = shot.get("overrides", {})
             require(isinstance(overrides, dict), k + ".overrides must be a mapping")
@@ -448,12 +532,41 @@ def load_episode(path, *, document=None):
                     require(len(c["box_at"]) == 2, c_where + ".box_at: expected [u, v]")
                     for coord in c["box_at"]:
                         number(coord, c_where + ".box_at", 0.02, 0.98)
+            previous_visibility = {}
+            if unified and previous_3d and not cut:
+                check_subject_continuity(last_objects, per_shot, k)
+                previous_visibility = {key: obj.get("visible", True) for key, obj in last_objects.items()
+                                       if obj.get("visible", True) != per_shot[key].get("visible", True)}
+            previous_3d = True
             last_objects, last_camera = settled_scene(per_shot, cam, shot["frames"])
             for obj in per_shot.values():
                 if obj["kind"] == "glb":
                     obj["asset"] = str(assets[obj["asset"]])
             resolved = {**fmt, "backend":shot["backend"], "frames":shot["frames"], "background":scene["background"],
                         "camera":cam, "materials":mats, "objects":list(per_shot.values())}
+            if unified:
+                resolved["pipeline"] = "unified"
+                if not inherit or cut:
+                    stream_phases, history = {}, []
+                resolved["stream_phases"] = stream_phases.copy()
+                resolved["emitter_history"] = history
+                horizon, entry = emitter_history(per_shot, shot["frames"])
+                if horizon:
+                    history = [entry, *history]
+                    count = 0
+                    for i, prior in enumerate(history):
+                        count += prior["frames"]
+                        if count >= horizon:
+                            history = history[:i+1]
+                            break
+                for key, obj in per_shot.items():
+                    if obj["kind"] == "stream":
+                        per_frame = (1 / obj["flight_frames"] if "flight_frames" in obj else
+                                     obj.get("cycles", 1) / max(1, shot["frames"] - 1))
+                        stream_phases[key] = (stream_phases.get(key, 0) + per_frame * shot["frames"]) % 1
+                if previous_visibility and shot["frames"] > 1:
+                    resolved["previous_visibility"] = previous_visibility
+                    resolved["reveal_window"] = window or [0, min(1, .48 * fmt["fps"] / (shot["frames"] - 1))]
             if "look" in scene:
                 resolved["look"] = scene["look"]
         shots[k] = (shot, resolved)

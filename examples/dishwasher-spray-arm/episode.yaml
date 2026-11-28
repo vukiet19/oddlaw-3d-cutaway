@@ -1,0 +1,329 @@
+# Coordinates are meters in Y-up space. +Z points out of the closed door.
+# An X-positive section exposes the low wash arm, filter, and pump.
+extends: ../../library/presets/unified-short.yaml
+captions: auto-en
+episode:
+  id: dishwasher-spray-arm
+  title: What Spins a Dishwasher Spray Arm?
+  language: en-US
+  brief: >-
+    Start with a loaded dishwasher in a lived-in kitchen. Open up the wash chamber,
+    trace the center feed, compare the two kinds of nozzles, and show how the
+    sideways jets turn the arm while the rising sprays reach the dishes.
+references:
+  - id: spray-arm-mechanism
+    file: references/mechanism.md
+    note: Manufacturer references, illustrated nozzle directions, and simulation limits.
+assets:
+  fitted-kitchen: assets/kitchen.glb
+  adjacent-right-unit: assets/near-cabinet.glb
+  stainless-tub: assets/tub.glb
+  cut-tub: assets/tub-section.glb
+  right-wall: assets/side.glb
+  dishwasher-door: assets/door.glb
+  loaded-lower-rack: assets/loaded-rack.glb
+  circulation-pump: assets/pump-and-hub.glb
+  sectioned-pump: assets/pump-section.glb
+  lower-arm: assets/arm-full.glb
+  sectioned-lower-arm: assets/arm-section.glb
+  latch-click: assets/tick.wav
+  reveal-sound: assets/whoosh.wav
+  payoff-sound: assets/chime.wav
+scene:
+  # Sage shaker units #819B91, warm engineered oak #AB9B86, pale quartz #D8D5C9,
+  # glazed backsplash #D6DFDA, brushed steel #A4BBC1, warm ceramic #EAE4D5.
+  # Countertop, daylight window, sink, soap, cup, and linen stay in their physical
+  # positions. The fitted cabinet and enclosing panels are removed for the cutaway.
+  background: "#B5C5C0"
+  look:
+    # Keep ambient contact shading and use diffuse fill to read the mechanism
+    # below the opaque counter. A hard key shadow would hide the wash-arm outlets.
+    shadows: false
+    outline_px: 0.9
+  camera:
+    projection: perspective
+    position: [0.49, 1.30, 2.46]
+    target: [-0.192, 0.695, 0.126]
+    fov_y: 37
+  materials:
+    pressure-feed: {color: "#56E0EF", roughness: 0.36}
+    drive-water: {color: "#55E7FB", roughness: 0.31}
+    wash-water: {color: "#A9F5FF", roughness: 0.35}
+    reaction-amber: {color: "#E4A054", roughness: 0.46}
+  objects:
+    - {id: kitchen, kind: glb, asset: fitted-kitchen}
+    - {id: near-cabinet, kind: glb, asset: adjacent-right-unit}
+    - {id: tub, kind: glb, asset: stainless-tub}
+    - {id: tub-cut, kind: glb, asset: cut-tub, visible: false}
+    - {id: side-panel, kind: glb, asset: right-wall}
+    - {id: door-pivot, kind: group, position: [0, 0.146, 0.291], rotation: [82, 0, 0]}
+    - {id: door, kind: glb, parent: door-pivot, asset: dishwasher-door}
+    - {id: fixed-rack, kind: glb, asset: loaded-lower-rack}
+    - {id: pump-and-filter, kind: glb, asset: circulation-pump}
+    - {id: cut-pump, kind: glb, asset: sectioned-pump, visible: false}
+    - {id: water-fed-axis, kind: group, position: [0, 0.220, 0]}
+    - {id: spin-axis, kind: group, position: [0, 0.254, 0], rotation: [0, 35, 0]}
+    - {id: full-arm, kind: glb, asset: lower-arm, parent: spin-axis}
+    - {id: cut-arm, kind: glb, asset: sectioned-lower-arm, parent: spin-axis, visible: false}
+    - {id: drive-nozzle-plus, kind: group, parent: spin-axis, position: [0.214, 0.022, 0.019]}
+    - {id: drive-nozzle-minus, kind: group, parent: spin-axis, position: [-0.214, 0.022, -0.019]}
+    - {id: wash-nozzle, kind: group, parent: spin-axis, position: [0.155, 0.027, 0]}
+    - id: water-feed-path
+      kind: stream
+      visible: false
+      material: pressure-feed
+      radius: 0.007
+      count: 9
+      cycles: 3
+      curve: catmull-rom
+      points: [[0.012, 0.092, -0.101], [0.012, 0.086, -0.083], [0.014, 0.113, -0.033], [0.013, 0.172, 0.004], [0.012, 0.228, 0.005], [0.010, 0.256, 0.003]]
+
+    # Viewed locally, the +X nozzle jets toward +Z and the -X nozzle toward -Z.
+    # The corresponding reactions turn the same arm in positive Y rotation.
+    # Each emitted drop holds its launch trajectory while the arm keeps turning.
+    - id: drive-plus-jet
+      kind: stream
+      visible: false
+      parent: drive-nozzle-plus
+      material: drive-water
+      radius: 0.0056
+      count: 9
+      flight_frames: 13
+      fade: 0.17
+      curve: catmull-rom
+      points: [[0, 0, 0], [0, 0.004, 0.045], [0.002, 0.005, 0.108], [0.006, -0.009, 0.185]]
+    - id: drive-minus-jet
+      kind: stream
+      visible: false
+      parent: drive-nozzle-minus
+      material: drive-water
+      radius: 0.0056
+      count: 9
+      flight_frames: 13
+      fade: 0.17
+      curve: catmull-rom
+      points: [[0, 0, 0], [0, 0.004, -0.045], [-0.002, 0.005, -0.108], [-0.006, -0.009, -0.185]]
+    - id: reaction-plus
+      kind: arrow
+      visible: false
+      parent: drive-nozzle-plus
+      material: reaction-amber
+      radius: 0.0034
+      head_length: 0.027
+      head_radius: 0.010
+      points: [[0, 0.017, -0.014], [0, 0.017, -0.122]]
+    - id: reaction-minus
+      kind: arrow
+      visible: false
+      parent: drive-nozzle-minus
+      material: reaction-amber
+      radius: 0.0034
+      head_length: 0.027
+      head_radius: 0.010
+      points: [[0, 0.017, 0.014], [0, 0.017, 0.122]]
+
+    # The racks are stationary, and the upward paths are separate from the drive jets.
+    - id: wash-outer-plus
+      kind: stream
+      visible: false
+      parent: wash-nozzle
+      material: wash-water
+      radius: 0.0062
+      count: 9
+      flight_frames: 15
+      fade: 0.16
+      curve: catmull-rom
+      points: [[0, 0, 0], [0.004, 0.086, 0.011], [0.014, 0.161, 0.035], [0.032, 0.226, 0.071]]
+    - id: wash-outer-minus
+      kind: stream
+      visible: false
+      parent: spin-axis
+      material: wash-water
+      radius: 0.0062
+      count: 9
+      flight_frames: 15
+      fade: 0.16
+      curve: catmull-rom
+      points: [[-0.155, 0.027, 0], [-0.159, 0.102, -0.013], [-0.170, 0.188, -0.037], [-0.187, 0.246, -0.069]]
+    - id: wash-inner-plus
+      kind: stream
+      visible: false
+      parent: spin-axis
+      material: wash-water
+      radius: 0.0056
+      count: 8
+      flight_frames: 17
+      fade: 0.13
+      curve: catmull-rom
+      points: [[0.095, 0.027, 0], [0.097, 0.099, -0.009], [0.099, 0.188, -0.024], [0.106, 0.281, -0.053]]
+    - id: wash-inner-minus
+      kind: stream
+      visible: false
+      parent: spin-axis
+      material: wash-water
+      radius: 0.0056
+      count: 8
+      flight_frames: 17
+      fade: 0.13
+      curve: catmull-rom
+      points: [[-0.095, 0.027, 0], [-0.098, 0.091, 0.013], [-0.102, 0.169, 0.036], [-0.112, 0.257, 0.069]]
+
+shots:
+  - id: close-the-kitchen-dishwasher
+    frames: auto
+    min_frames: 188
+    tail_frames: 19
+    label: What spins the spray arm?
+    spoken: You load the plates and shut the door. How does the spray arm spin when there's no motor attached to it?
+    camera:
+      end_position: [0.46, 1.24, 2.30]
+      end_target: [-0.179, 0.663, 0.126]
+      end_fov_y: 37
+      easing: ease-in-out
+    overrides:
+      door-pivot: {motion: {end_rotation: [0, 0, 0], easing: ease-in-out}}
+    reference_ids: [spray-arm-mechanism]
+
+  - id: look-underneath-the-rack
+    reveal_window: [0.13, 0.26]
+    frames: auto
+    min_frames: 215
+    tail_frames: 19
+    label: Water enters at the center
+    spoken: Look under the plates. A pump takes water from the bottom and sends it up through the center of this hollow arm.
+    camera:
+      end_position: [1.37, 0.554, 0.755]
+      end_target: [0.007, 0.328, -0.015]
+      end_fov_y: 34
+      easing: ease-in-out
+    callouts:
+      - {text: Center feed, target: water-fed-axis, box_at: [0.29, 0.62]}
+    overrides:
+      near-cabinet: {visible: false}
+      tub: {visible: false}
+      tub-cut: {visible: true}
+      side-panel: {visible: false}
+      pump-and-filter: {visible: false}
+      cut-pump: {visible: true}
+      full-arm: {visible: false}
+      cut-arm: {visible: true}
+      water-feed-path: {visible: true}
+    reference_ids: [spray-arm-mechanism]
+
+  - id: one-nozzle-pushes-back
+    frames: auto
+    min_frames: 237
+    tail_frames: 25
+    label: One jet pushes the arm back
+    spoken: At this end, a nozzle fires water sideways. As water goes one way, the tip of the arm gets a push the other way.
+    camera:
+      end_position: [1.23, 0.515, 0.801]
+      end_target: [0.047, 0.311, -0.045]
+      end_fov_y: 34
+    callouts:
+      - {text: Sideways jet, target: drive-nozzle-plus, offset: [0, 0.003, 0.042], box_at: [0.70, 0.41]}
+      - {text: Push on the arm, target: drive-nozzle-plus, offset: [0, 0.016, -0.046], box_at: [0.29, 0.63]}
+    overrides:
+      water-feed-path: {visible: false}
+      drive-plus-jet: {visible: true}
+      reaction-plus: {visible: true}
+    reference_ids: [spray-arm-mechanism]
+
+  - id: both-jets-turn-the-arm
+    frames: auto
+    min_frames: 192
+    tail_frames: 21
+    label: Two pushes. One rotation.
+    spoken: The nozzle at the far end faces the opposite way. Both pushes turn the arm in the same direction.
+    camera:
+      end_position: [1.30, 0.515, 0.80]
+      end_target: [0.015, 0.320, -0.018]
+      end_fov_y: 37
+    overrides:
+      drive-minus-jet: {visible: true}
+      reaction-minus: {visible: true}
+      spin-axis: {motion: {end_rotation: [0, 135, 0], easing: ease-in}}
+    reference_ids: [spray-arm-mechanism]
+
+  - id: sweep-the-undersides
+    frames: auto
+    min_frames: 236
+    tail_frames: 23
+    label: Upward jets wash the dishes
+    spoken: Other holes point up. As the arm spins, those jets sweep across the dishes above it. The rack and the plates stay still.
+    camera:
+      end_position: [1.43, 0.64, 0.799]
+      end_target: [0.003, 0.396, -0.003]
+      easing: ease-in-out
+    callouts:
+      - {text: Upward wash nozzle, target: wash-nozzle, box_at: [0.34, 0.38]}
+    overrides:
+      cut-arm: {visible: false}
+      full-arm: {visible: true}
+      reaction-plus: {visible: false}
+      reaction-minus: {visible: false}
+      wash-outer-plus: {visible: true}
+      wash-outer-minus: {visible: true}
+      wash-inner-plus: {visible: true}
+      wash-inner-minus: {visible: true}
+      spin-axis: {motion: {end_rotation: [0, 855, 0], easing: linear}}
+    reference_ids: [spray-arm-mechanism]
+
+  - id: the-pump-keeps-water-moving
+    frames: auto
+    min_frames: 209
+    tail_frames: 23
+    label: The pump moves the water
+    spoken: The motor runs the pump. Water collects at the bottom and the pump sends it around again. The jets keep the arm turning.
+    camera:
+      end_position: [1.43, 0.441, 0.686]
+      end_target: [0.014, 0.249, -0.023]
+      end_fov_y: 33
+    callouts:
+      - {text: Circulation pump, target: [-0.014, 0.088, -0.092], box_at: [0.32, 0.66]}
+    overrides:
+      wash-inner-plus: {visible: false}
+      wash-inner-minus: {visible: false}
+      water-feed-path: {visible: true}
+      spin-axis: {motion: {end_rotation: [0, 1395, 0], easing: ease-out}}
+    reference_ids: [spray-arm-mechanism]
+
+  - id: back-at-the-kitchen-rack
+    reveal_window: [0.44, 0.58]
+    frames: auto
+    min_frames: 185
+    tail_frames: 36
+    label: One arm. Two jobs.
+    spoken: Next time you unload the dishwasher, look underneath. The side jets turn the arm. The upward jets reach the dishes.
+    camera:
+      end_position: [0.48, 1.28, 2.44]
+      end_target: [-0.184, 0.661, 0.128]
+      end_fov_y: 37
+    overrides:
+      near-cabinet: {visible: true}
+      tub: {visible: true}
+      tub-cut: {visible: false}
+      side-panel: {visible: true}
+      pump-and-filter: {visible: true}
+      cut-pump: {visible: false}
+      water-feed-path: {visible: false}
+      drive-plus-jet: {visible: false}
+      drive-minus-jet: {visible: false}
+      wash-outer-plus: {visible: false}
+      wash-outer-minus: {visible: false}
+      door-pivot: {motion: {end_rotation: [82, 0, 0], easing: ease-in}}
+    reference_ids: [spray-arm-mechanism]
+
+audio:
+  mode: tts
+  voice: am_michael
+  speed: 1.06
+  lang: en-us
+  mix:
+    - {asset: latch-click, shot: close-the-kitchen-dishwasher, offset_frames: 182, gain_db: -21}
+    - {asset: reveal-sound, shot: look-underneath-the-rack, offset_frames: 1, gain_db: -25}
+    - {asset: payoff-sound, shot: back-at-the-kitchen-rack, offset_frames: 139, gain_db: -26}
+thumbnail:
+  shot: both-jets-turn-the-arm
+  frame: 35
+  title: What spins the spray arm?

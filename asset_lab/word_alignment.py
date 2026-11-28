@@ -1,5 +1,6 @@
 # OddLaw Studio alignment and chunking from the EXP01 production pipeline.
 from difflib import SequenceMatcher
+import math
 import re
 
 _NUMBER_WORDS = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
@@ -202,6 +203,32 @@ def _align_beat_words(
         e = round(min(speech_end, max(s + 0.05, item["end"])), 4)
         result.append({"word": item["word"], "start": s, "end": e})
     return result
+
+
+def fit_word_intervals(words: list[dict], left: float, right: float) -> None:
+    """Fit timestamp proposals into the speech window in transcript order."""
+    if not words:
+        return
+    # Integer ticks match the reported precision so adjacent chunks share the
+    # same boundary, even when a shot starts between two decimal timestamps.
+    ticks = 10_000
+    first = math.ceil(left * ticks)
+    last = math.floor(right * ticks)
+    step = min(ticks // 50, (last - first) // len(words))
+    if step < 1:
+        raise ValueError("The speech window is too short for its caption tokens")
+
+    starts = []
+    earliest = first
+    for i, word in enumerate(words):
+        latest = last - (len(words) - i) * step
+        start = max(earliest, min(latest, round(word["start"] * ticks)))
+        starts.append(start)
+        earliest = start + step
+
+    for word, start, limit in zip(words, starts, [*starts[1:], last]):
+        end = min(limit, max(start + step, round(word["end"] * ticks)))
+        word.update(start=start / ticks, end=end / ticks)
 
 
 def _group_words_into_chunks(

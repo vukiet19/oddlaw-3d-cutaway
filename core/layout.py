@@ -68,7 +68,7 @@ def wrapped(text, font, width, draw):
     return "\n".join(lines)
 
 
-def card(layer, text, style, active_word=None, theme=None, assets=None):
+def card(layer, text, style, active_word=None, theme=None, assets=None, reserved=()):
     w, h = layer.size
     unit = min(w, h)
     proportions = {"label": (.038, .095, .78, .13), "caption": (.051, .77, .80, .23),
@@ -77,7 +77,6 @@ def card(layer, text, style, active_word=None, theme=None, assets=None):
     if style == "caption" and w > h:
         anchor = .91
     sx0, sy0, sx1, sy1 = safe_rect(w, h, theme)
-    has_safe = bool((theme or {}).get("safe_zone"))
     x = max(round(w * .075), sx0)
     pad = max(3, round(unit * .023))
     max_w = min(round(w * relative_width), sx1 - x)
@@ -101,8 +100,10 @@ def card(layer, text, style, active_word=None, theme=None, assets=None):
         y = min(round(h * anchor), sy1) - (th + 2 * pad)
     else:
         y = max(round(h * anchor), sy0)
+    y = _avoid_boxes(x, y, tw + 2 * pad, th + 2 * pad, reserved,
+                     step=-1 if style == "caption" else 1, gap=max(4, round(unit * .012)))
     box = (x, y, x + tw + 2 * pad, y + th + 2 * pad)
-    if has_safe and (box[0] < sx0 or box[1] < sy0 or box[2] > sx1 or box[3] > sy1):
+    if (theme or {}).get("safe_zone") and (box[0] < sx0 or box[1] < sy0 or box[2] > sx1 or box[3] > sy1):
         raise ValueError(f"{style} falls outside configured theme.safe_zone: {text}")
     card_rgb, card_alpha, text_rgb, accent_rgb = _theme_palette(theme)
     draw.rounded_rectangle(box, radius=max(3, pad // 2), fill=(*card_rgb, card_alpha))
@@ -135,7 +136,7 @@ def card(layer, text, style, active_word=None, theme=None, assets=None):
     return box
 
 
-def render_watermark(layer, theme, assets=None, is_thumbnail=False):
+def render_watermark(layer, theme, assets=None, is_thumbnail=False, occupied=()):
     wm = (theme or {}).get("watermark")
     if not wm or (is_thumbnail and not wm.get("on_thumbnail", False)):
         return None
@@ -158,6 +159,8 @@ def render_watermark(layer, theme, assets=None, is_thumbnail=False):
         bw, bh = (r - l) + 2 * pad_x, (b - t) + 2 * pad_y
         bx = (sx0 + margin) if pos.endswith("left") else (sx1 - margin - bw)
         by = (sy0 + margin) if pos.startswith("top") else (sy1 - margin - bh)
+        by = _avoid_boxes(bx, by, bw, bh, occupied,
+                          step=1 if pos.startswith("top") else -1, gap=margin)
         if bx < sx0 or by < sy0 or bx + bw > sx1 or by + bh > sy1:
             raise ValueError("theme.watermark exceeds safe_zone bounds")
         badge = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
@@ -180,6 +183,8 @@ def render_watermark(layer, theme, assets=None, is_thumbnail=False):
     im.putalpha(alpha)
     bx = (sx0 + margin) if pos.endswith("left") else (sx1 - margin - target_w)
     by = (sy0 + margin) if pos.startswith("top") else (sy1 - margin - target_h)
+    by = _avoid_boxes(bx, by, target_w, target_h, occupied,
+                      step=1 if pos.startswith("top") else -1, gap=margin)
     if bx < sx0 or by < sy0 or bx + target_w > sx1 or by + target_h > sy1:
         raise ValueError("theme.watermark asset exceeds safe_zone bounds")
     layer.alpha_composite(im, (bx, by))
@@ -188,6 +193,14 @@ def render_watermark(layer, theme, assets=None, is_thumbnail=False):
 
 def _overlaps(a, b, pad=8):
     return not (a[2] + pad <= b[0] or a[0] >= b[2] + pad or a[3] + pad <= b[1] or a[1] >= b[3] + pad)
+
+
+def _avoid_boxes(x, y, w, h, boxes, *, step, gap):
+    """Move inward from the chosen edge past any intersecting rectangle."""
+    for box in sorted(boxes, key=lambda b: b[1] if step > 0 else -b[3]):
+        if _overlaps((x, y, x + w, y + h), box, gap):
+            y = box[3] + gap if step > 0 else box[1] - h - gap
+    return y
 
 
 def render_callouts(layer, callouts_for_frame, theme=None, assets=None, occupied=None):
@@ -220,31 +233,26 @@ def render_callouts(layer, callouts_for_frame, theme=None, assets=None, occupied
             raise ValueError(f"Callout does not fit inside safe_zone: {c['text']}")
 
         box_at = c.get("box_at")
+        gap = round(unit * 0.09)
+        candidates = [
+            (round(px - bw / 2), round(py - bh - gap)),
+            (round(px + gap * 0.8), round(py - bh / 2)),
+            (round(px - bw - gap * 0.8), round(py - bh / 2)),
+            (round(px - bw / 2), round(py + gap)),
+        ]
         if box_at:
-            cx, cy = round(box_at[0] * w), round(box_at[1] * h)
-            x0 = max(bx_min, min(bx_max - bw, cx - bw // 2))
-            y0 = max(by_min, min(by_max - bh, cy - bh // 2))
-            box = (x0, y0, x0 + bw, y0 + bh)
-        else:
-            gap = round(unit * 0.09)
-            candidates = [
-                (round(px - bw / 2), round(py - bh - gap)),
-                (round(px + gap * 0.8), round(py - bh / 2)),
-                (round(px - bw - gap * 0.8), round(py - bh / 2)),
-                (round(px - bw / 2), round(py + gap)),
-            ]
-            box = None
-            for cand_x, cand_y in candidates:
-                x0 = max(bx_min, min(bx_max - bw, cand_x))
-                y0 = max(by_min, min(by_max - bh, cand_y))
-                cand = (x0, y0, x0 + bw, y0 + bh)
-                if not any(_overlaps(cand, o) for o in placed):
-                    box = cand
-                    break
-            if box is None:
-                x0 = max(bx_min, min(bx_max - bw, candidates[0][0]))
-                y0 = max(by_min, min(by_max - bh, candidates[0][1]))
-                box = (x0, y0, x0 + bw, y0 + bh)
+            candidates.insert(0, (round(box_at[0] * w) - bw // 2, round(box_at[1] * h) - bh // 2))
+        box = None
+        for cand_x, cand_y in candidates:
+            x0 = max(bx_min, min(bx_max - bw, cand_x))
+            y0 = max(by_min, min(by_max - bh, cand_y))
+            cand = (x0, y0, x0 + bw, y0 + bh)
+            if not any(_overlaps(cand, o) for o in placed):
+                box = cand
+                break
+        if box is None:
+            # Keep the existing cards readable when every placement is blocked.
+            continue
         placed.append(box)
 
         # Leader line from nearest point on callout box edge to projected 3D anchor
@@ -265,15 +273,21 @@ def render_callouts(layer, callouts_for_frame, theme=None, assets=None, occupied
                             spacing=space, fill=(*text_rgb, 255))
 
 
-def overlay(size, shot, theme=None, assets=None, callout_frame=None, is_thumbnail=False):
+def overlay_parts(size, shot, theme=None, assets=None, is_thumbnail=False, reserved=()):
     layer = Image.new("RGBA", size)
-    occupied = []
+    occupied = list(reserved)
     for field in ("caption", "label", "thumbnail"):
         if shot.get(field):
-            occupied.append(card(layer, shot[field], field, theme=theme, assets=assets))
-    wm_box = render_watermark(layer, theme, assets=assets, is_thumbnail=is_thumbnail)
+            occupied.append(card(layer, shot[field], field, theme=theme, assets=assets,
+                                 reserved=occupied))
+    wm_box = render_watermark(layer, theme, assets=assets, is_thumbnail=is_thumbnail, occupied=occupied)
     if wm_box:
         occupied.append(wm_box)
+    return layer, occupied
+
+
+def overlay(size, shot, theme=None, assets=None, callout_frame=None, is_thumbnail=False, reserved=()):
+    layer, occupied = overlay_parts(size, shot, theme, assets, is_thumbnail, reserved)
     if callout_frame:
         render_callouts(layer, callout_frame, theme=theme, assets=assets, occupied=occupied)
     return layer

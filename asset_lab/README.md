@@ -19,6 +19,16 @@ $b = $env:ODDLAW_BLENDER
 
 `library/geometry/elbow.glb` contains the pipe wall, bore, and two joint collars. `elbow_section.glb` shows a section through the middle of the bend. Both were created for OddLaw. The parametric source, `build_elbow.py`, uses Blender to sweep two concentric rings along a 90° arc. `elbow.yaml` joins two scenes at the same point on the pipe centerline. A yellow dot indicates the direction of travel. If speed or pressure is the subject of the scene, use separate data or a solver.
 
+## Build the everyday example assets
+
+The [everyday asset builder](build_everyday_assets.py) creates original static, Y-up GLBs for `toilet-siphon`, `zipper-slider`, and `dishwasher-spray-arm`. It builds each setting and its mechanism, including the parts shown in section. The YAML recipes supply the cameras and motion.
+
+From the playbook directory, run Blender with the script and pass one or more example slugs after `--`. Omit the slugs to build all three. The default destination is `examples/<slug>/assets/`. Use `--out` to place the same folder structure under a separate directory. The builder stops if a selected GLB already exists.
+
+```powershell
+& $env:ODDLAW_BLENDER -b --factory-startup --python-exit-code 1 -P asset_lab/build_everyday_assets.py -- --out build/everyday-assets dishwasher-spray-arm
+```
+
 ## Compare both renderers on the same shot
 
 ```powershell

@@ -19,7 +19,7 @@ from PIL import Image
 import yaml
 from renderer.render import ThreeSession, dependencies, run as render_shot
 
-from .layout import card, font_path, overlay, render_callouts, safe_rect
+from .layout import card, font_path, overlay, overlay_parts, render_callouts
 from .timed_captions import read_track
 from .media import PACKAGE, binary, check_sources, command, info, mix_audio, models_dir, stream, tts_runtime
 from .recipe import load_episode, read_yaml_with_presets, require
@@ -110,13 +110,15 @@ def inspect_inputs(yaml_path, result=None):
         if projected:
             n = len(projected)
             sample_callouts = projected[min(n - 1, n // 2)]
-        overlay(size, {**shot,"caption":None} if track else shot, theme=theme, assets=assets, callout_frame=sample_callouts)
+        overlay(size, {**shot,"caption":None} if track else shot, theme=theme, assets=assets,
+                callout_frame=sample_callouts)
         if projected and n > 1:
             for idx in (0, n - 1):
-                overlay(size, {**shot,"caption":None} if track else shot, theme=theme, assets=assets, callout_frame=projected[idx])
+                overlay(size, {**shot,"caption":None} if track else shot, theme=theme, assets=assets,
+                        callout_frame=projected[idx])
     if track:
         for chunk in track.chunks:
-            overlay(size,{"caption":chunk["text"]}, theme=theme, assets=assets)
+            overlay(size, {"caption":chunk["text"]}, theme=theme, assets=assets)
     overlay(size, {"thumbnail":doc["thumbnail"]["title"]}, theme=theme, assets=assets, is_thumbnail=True)
     return result
 
@@ -168,8 +170,6 @@ def export(doc, shots, assets, mixed, stage, work, track):
     theme = doc.get("theme")
     timeline = []
     cursor = 0
-    last_state = None
-    caption_region = None
     log = work/"encode.log"
     ffargs = [binary("ffmpeg"),"-hide_banner","-loglevel","error","-y","-f","rawvideo","-pix_fmt","rgb24",
               "-video_size",f"{size[0]}x{size[1]}","-framerate",str(fmt["fps"]),"-i","pipe:0","-i",str(mixed),
@@ -183,10 +183,14 @@ def export(doc, shots, assets, mixed, stage, work, track):
                 print(f"Rendering {shot['id']} ({shot['backend']}, {shot['frames']} frames)", flush=True)
                 frames, render_metrics = make_frames(shot,resolved,assets,work,fmt,session)
                 projected_callouts = project_shot_callouts(resolved, shot.get("callouts"))
-                layer = overlay(size, {**shot,"caption":None} if track else shot, theme=theme, assets=assets)
+                layer, occupied = overlay_parts(size, {**shot,"caption":None} if track else shot,
+                                                theme=theme, assets=assets)
                 bbox = layer.getbbox()
                 if bbox:
                     region = layer.crop(bbox)
+                last_state = None
+                caption_region = None
+                caption_box = None
                 for index in range(shot["frames"]):
                     file = frames/f"frame_{index:06}.png"
                     with Image.open(file) as pic:
@@ -194,18 +198,12 @@ def export(doc, shots, assets, mixed, stage, work, track):
                         image = pic.convert("RGB")
                     if shot["id"] == thumb["shot"] and index == thumb["frame"]:
                         cover = image.copy()
-                        title = overlay(size, {"thumbnail":thumb["title"]}, theme=theme, assets=assets, is_thumbnail=True)
+                        title = overlay(size, {"thumbnail":thumb["title"]}, theme=theme, assets=assets,
+                                        is_thumbnail=True)
                         cover.paste(title, (0,0), title)
                         cover.save(stage/"thumbnail.jpg",quality=94,subsampling=0,optimize=True)
                     if bbox:
                         image.paste(region,bbox,region)
-                    if projected_callouts:
-                        c_layer = Image.new("RGBA", size)
-                        occ = [bbox] if bbox else []
-                        render_callouts(c_layer, projected_callouts[index], theme=theme, assets=assets, occupied=occ)
-                        c_box = c_layer.getbbox()
-                        if c_box:
-                            image.paste(c_layer.crop(c_box), c_box, c_layer.crop(c_box))
                     if track:
                         state = track.at((cursor+index)/fmt["fps"])
                         if state != last_state:
@@ -213,12 +211,22 @@ def export(doc, shots, assets, mixed, stage, work, track):
                             if state is not None:
                                 chunk_id, word = state
                                 timed = Image.new("RGBA",size)
-                                card(timed,track.chunks[chunk_id]["text"],"caption",active_word=word, theme=theme, assets=assets)
+                                card(timed, track.chunks[chunk_id]["text"], "caption", active_word=word,
+                                     theme=theme, assets=assets, reserved=occupied)
                                 caption_box = timed.getbbox()
                                 caption_region = timed.crop(caption_box)
                             last_state = state
                         if caption_region is not None:
                             image.paste(caption_region,caption_box,caption_region)
+                    if projected_callouts:
+                        c_layer = Image.new("RGBA", size)
+                        callout_occupied = [*occupied, caption_box] if caption_region is not None else occupied
+                        render_callouts(c_layer, projected_callouts[index], theme=theme, assets=assets,
+                                        occupied=callout_occupied)
+                        c_box = c_layer.getbbox()
+                        if c_box:
+                            callout_region = c_layer.crop(c_box)
+                            image.paste(callout_region, c_box, callout_region)
                     encoder.stdin.write(image.tobytes())
                 shutil.rmtree(frames)
                 timeline.append({"shot":shot["id"],"backend":shot["backend"],"first_frame":cursor,
@@ -299,6 +307,9 @@ def build(path, result, out, prepared_wav, recipe_hash, request_started=None, pl
                     "font":{"name":active_font.name,"sha256":digest(active_font)},
                     "technical_qa":technical,"outputs":{name:{"sha256":digest(stage/name),"bytes":(stage/name).stat().st_size}
                                                          for name in ("final.mp4","thumbnail.jpg","qa_contact.jpg")}}
+        if doc.get("pipeline") == "unified":
+            manifest["pipeline"] = {"mode": "unified", "scene_and_motion": "Three.js",
+                                    "shading_and_image": "Blender EEVEE", "color_transform": "Standard"}
         if "theme" in doc:
             manifest["theme"] = doc["theme"]
         if (work/"narration.json").exists():
